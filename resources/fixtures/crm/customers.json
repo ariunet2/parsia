@@ -1,0 +1,20 @@
+[
+    {
+        "external_id": "demo-001",
+        "display_name": "مشتری نمونه اول",
+        "city": "تهران",
+        "assigned_to": "agent1"
+    },
+    {
+        "external_id": "demo-002",
+        "display_name": "مشتری نمونه دوم",
+        "city": "اصفهان",
+        "assigned_to": "agent2"
+    },
+    {
+        "external_id": "demo-003",
+        "display_name": "مشتری نمونه بدون مسئول",
+        "city": "شیراز",
+        "assigned_to": null
+    }
+]

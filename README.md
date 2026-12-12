@@ -1,3 +1,11 @@
+# Parsia Pro CRM
+
+پروژهٔ Laravel و فایل `artisan` در ریشهٔ همین مخزن قرار دارند.
+
+- [راهنمای نفر دوم برای شروع پایپ‌لاین و فرصت فروش](docs/sales-pipeline-handoff.md)
+- [راه‌اندازی CRM و حساب‌های آزمایشی](docs/crm-foundation.md)
+- [قرارداد PostgreSQL و migrationهای مشترک](docs/shared-database.md)
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
@@ -57,3 +65,12 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
 
+
+
+
+نقش	نام‌های کاربری آزمایشی
+
+مدیرعامل	executive1
+مدیر فروش	admin1، admin2
+کارشناس فروش	agent1، agent2
+کارشناس مالی	finance1
