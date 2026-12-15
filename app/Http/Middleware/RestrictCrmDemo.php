@@ -20,6 +20,10 @@ class RestrictCrmDemo
 
     public function handle(Request $request, Closure $next): Response
     {
+        if (! $request->routeIs('crm.logout')) {
+            abort_if($request->user()?->disabled_at !== null || ! $request->user()?->hasPermission('crm.access'), 403);
+        }
+
         abort_if($request->user()?->is_demo && ! self::isLocalRequest($request), 403);
 
         return $next($request);

@@ -1,0 +1,197 @@
+.activity-history__heading {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    margin-block-end: 1.25rem;
+}
+
+.activity-history__heading h1 {
+    margin: 0;
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.8rem);
+}
+
+.activity-history__heading p {
+    margin: .15rem 0 0;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.activity-history__icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: .75rem;
+    background: var(--soft);
+    color: var(--brand-dark);
+}
+
+.activity-history__icon svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.activity-history__panel {
+    container: activity-history / inline-size;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.activity-history__summary,
+.activity-history__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .65rem;
+    padding: .8rem 1rem;
+}
+
+.activity-history__summary {
+    font-weight: 700;
+}
+
+.activity-history__table {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.activity-history__table th,
+.activity-history__table td {
+    padding: .75rem 1rem;
+    text-align: start;
+    border-block-end: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+
+.activity-history__table th {
+    background: var(--canvas);
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.activity-history__table td:nth-child(2) {
+    font-weight: 600;
+}
+
+.activity-history__table tbody tr:last-child td {
+    border-block-end: 0;
+}
+
+.activity-history__label {
+    display: none;
+}
+
+.activity-history__time,
+.activity-history__id {
+    color: var(--muted);
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.activity-history__id {
+    margin-inline-start: .25rem;
+}
+
+.activity-history__event {
+    white-space: normal;
+}
+
+.activity-history__pagination {
+    border-block-start: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .875rem;
+}
+
+.activity-history__pagination div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.activity-history__pagination a:focus-visible,
+.activity-history__empty a:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+.activity-history__empty {
+    display: grid;
+    justify-items: center;
+    gap: .6rem;
+    padding: 2.5rem 1rem;
+    text-align: center;
+}
+
+.activity-history__empty p {
+    margin: 0;
+}
+
+@container activity-history (max-width: 42rem) {
+    .activity-history__summary {
+        padding: .45rem .65rem;
+    }
+
+    .activity-history__table,
+    .activity-history__table tbody {
+        display: block;
+    }
+
+    .activity-history__table thead {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .activity-history__table tbody {
+        padding: 0 .5rem .5rem;
+    }
+
+    .activity-history__table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+        align-items: baseline;
+        gap: .2rem .5rem;
+        padding: .4rem .5rem;
+        border: 1px solid var(--line);
+        border-radius: .65rem;
+        font-size: .875rem;
+        line-height: 1.45;
+    }
+
+    .activity-history__table tbody tr + tr {
+        margin-block-start: .3rem;
+    }
+
+    .activity-history__table td {
+        min-inline-size: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .activity-history__time {
+        font-size: .8125rem;
+    }
+
+    .activity-history__event {
+        max-inline-size: 100%;
+        padding: .1rem .4rem;
+    }
+}
+
+@media (max-width: 42rem) {
+    .activity-history__heading {
+        gap: .6rem;
+        margin-block-end: .65rem;
+    }
+}

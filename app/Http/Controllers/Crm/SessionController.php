@@ -8,43 +8,49 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
+use App\Support\UserPhone;
 use Illuminate\Validation\ValidationException;
 
 class SessionController
 {
     public function store(Request $request): RedirectResponse
     {
-        $request->merge(['login' => $request->input('login', $request->input('email'))]);
+        if (is_string($phone = $request->input('phone'))) {
+            $request->merge(['phone' => UserPhone::normalize($phone)]);
+        }
         $input = $request->validate([
-            'login' => ['required', 'string', 'max:254'],
+            'phone' => ['required', 'string', 'regex:'.UserPhone::PATTERN],
             'password' => ['required', 'string', 'max:1024'],
         ]);
 
-        $login = Str::lower(trim($input['login']));
-        $field = str_contains($login, '@') ? 'email' : 'username';
-        $credentials = [$field => $login, 'password' => $input['password']];
+        $login = $input['phone'];
+        $credentials = ['phone' => $login, 'password' => $input['password']];
         $key = 'crm-login:'.hash('sha256', $login.'|'.$request->ip());
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             throw ValidationException::withMessages([
-                'login' => 'تعداد تلاش‌ها زیاد است. یک دقیقه دیگر دوباره امتحان کنید.',
+                'phone' => 'تعداد تلاش‌ها زیاد است. یک دقیقه دیگر دوباره امتحان کنید.',
             ]);
         }
 
-        if (! Auth::attemptWhen($credentials, fn (User $user): bool => $user->hasPermission('crm.access')
+        if (! Auth::attemptWhen($credentials, fn (User $user): bool => $user->disabled_at === null
+            && $user->hasPermission('crm.access')
             && (! $user->is_demo || RestrictCrmDemo::isLocalRequest($request)))) {
             RateLimiter::hit($key, 60);
 
             throw ValidationException::withMessages([
-                'login' => 'ورود انجام نشد. نام کاربری یا ایمیل و رمز عبور را بررسی کنید.',
+                'phone' => 'ورود انجام نشد. شماره همراه و رمز عبور را بررسی کنید.',
             ]);
         }
 
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('crm.customers.index'));
+        $destination = $request->user()->can('viewAny', \App\Models\Customer::class)
+            ? 'crm.customers.index'
+            : 'crm.dashboard';
+
+        return redirect()->intended(route($destination));
     }
 
     public function destroy(Request $request): RedirectResponse

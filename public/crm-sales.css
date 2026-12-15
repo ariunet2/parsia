@@ -1,0 +1,88 @@
+.sales-main { max-inline-size: 100rem; margin-inline: auto; }
+.sales-heading__actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.pipeline-toolbar, .opportunity-filters { display: grid; grid-template-columns: repeat(3, minmax(10rem, 1fr)) auto; align-items: end; gap: .8rem; }
+.sales-metrics { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.metric-unit { margin-inline-start: .35rem; color: var(--muted); font-size: .85rem; }
+.stage-manager { margin-block: 1rem; }
+.stage-manager > summary { cursor: pointer; font-weight: 800; }
+.stage-manager__content { padding-block-start: .8rem; }
+.stage-admin-list { display: grid; gap: .65rem; padding-inline-start: 1.4rem; }
+.stage-admin-list > li { padding: .7rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); }
+.stage-rename { display: grid; grid-template-columns: auto minmax(10rem, 1fr) auto; align-items: center; gap: .5rem; }
+.stage-rename label { font-weight: 700; }
+.stage-admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-block-start: .45rem; }
+.stage-admin-actions form { display: flex; align-items: center; gap: .4rem; }
+.stage-admin-actions button { min-inline-size: 2.75rem; }
+.stage-delete select { inline-size: auto; max-inline-size: 18rem; }
+.danger-text { color: var(--danger); }
+.kanban-board { display: grid; grid-auto-columns: minmax(17rem, 22rem); grid-auto-flow: column; gap: .8rem; overflow-x: auto; padding: .2rem .1rem 1rem; margin-block: 1rem; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity; }
+.pipeline-column { min-inline-size: 0; max-block-size: 70vh; overflow-y: auto; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--soft) 45%, var(--surface)); scroll-snap-align: start; transition: border-color .15s ease, background-color .15s ease; }
+.pipeline-column.is-drop-target { border-color: var(--brand); background: var(--soft); }
+.pipeline-column__heading { position: sticky; inset-block-start: -.75rem; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .55rem .2rem; background: var(--surface); }
+.pipeline-column__heading h2 { margin: 0; overflow-wrap: anywhere; }
+.badge { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 1.7rem; padding: .05rem .45rem; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); font-size: .82rem; }
+.badge--completed { background: var(--soft); }
+.opportunity-cards { display: grid; gap: .65rem; padding: 0; margin: .3rem 0 0; list-style: none; }
+.opportunity-card { min-inline-size: 0; padding: .8rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); box-shadow: 0 2px 8px rgb(22 40 32 / 4%); }
+.opportunity-card.is-dragging { opacity: .55; }
+.opportunity-card__title { font-size: 1.02rem; font-weight: 800; overflow-wrap: anywhere; }
+.opportunity-card__products { color: var(--muted); }
+.opportunity-card__facts { display: grid; gap: .25rem; margin: .55rem 0; }
+.opportunity-card__facts > div { display: flex; justify-content: space-between; gap: .5rem; }
+.opportunity-card__facts dt { color: var(--muted); }
+.opportunity-card__facts dd { margin: 0; text-align: end; overflow-wrap: anywhere; }
+.card-move { display: grid; grid-template-columns: 1fr auto; gap: .4rem; align-items: end; margin-block-start: .55rem; padding-block-start: .55rem; border-block-start: 1px solid var(--line); }
+.card-move label { grid-column: 1 / -1; font-size: .9rem; font-weight: 700; }
+.card-move button { white-space: nowrap; }
+.stage-empty { padding: .75rem; color: var(--muted); text-align: center; }
+.stage-metrics-panel { margin-block: 1rem; }
+.stage-metrics-scroll, .opportunity-table-scroll { overflow-x: auto; max-inline-size: 100%; }
+.stage-metrics-table, .opportunity-table { inline-size: 100%; border-collapse: collapse; white-space: nowrap; }
+.stage-metrics-table th, .stage-metrics-table td, .opportunity-table th, .opportunity-table td { padding: .65rem .75rem; border-block-end: 1px solid var(--line); text-align: start; }
+.stage-metrics-table thead, .opportunity-table thead { background: var(--soft); }
+.opportunity-table tbody th { font-weight: 700; }
+.opportunity-table-panel h2 { margin-block-end: .7rem; }
+.sales-form { margin-block-start: .8rem; }
+.product-fields { display: grid; gap: .45rem; margin-block: .5rem; }
+.product-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; align-items: center; }
+.errors, .field-error { color: var(--danger); }
+.errors { padding: .7rem; border: 1px solid currentColor; border-radius: .55rem; margin-block-end: .8rem; }
+.errors p { font-weight: 700; }
+.errors ul { margin-block: .2rem; }
+.field-error { font-size: .9rem; }
+.sales-heading__actions { align-items: center; }
+.opportunity-summary { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1rem; }
+.detail-grid > div { min-inline-size: 0; }
+.detail-grid dt { color: var(--muted); font-size: .9rem; }
+.detail-grid dd { margin: .15rem 0 0; overflow-wrap: anywhere; }
+.detail-grid__wide { grid-column: 1 / -1; }
+.preserve-lines { white-space: pre-wrap; }
+.history-list { display: grid; gap: .7rem; padding-inline-start: 1.4rem; }
+.history-item { padding-inline-start: .3rem; }
+.history-item p { margin-block: .15rem; }
+.pagination { align-items: center; }
+.pagination a { padding: .35rem .6rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--surface); }
+.pagination [aria-disabled="true"] { color: var(--muted); }
+button:disabled { cursor: not-allowed; opacity: .55; }
+@media (max-width: 760px) {
+    .pipeline-toolbar, .opportunity-filters { grid-template-columns: 1fr 1fr; }
+    .pipeline-toolbar > button, .opportunity-filters > button { grid-column: 1 / -1; }
+    .pipeline-column { max-block-size: 75vh; }
+}
+@media (max-width: 520px) {
+    .sales-heading__actions { margin-block-start: .7rem; }
+    .pipeline-toolbar, .opportunity-filters, .detail-grid { grid-template-columns: 1fr; }
+    .pipeline-toolbar > button, .opportunity-filters > button, .detail-grid__wide { grid-column: auto; }
+    .stage-rename { grid-template-columns: 1fr auto; }
+    .stage-rename label { grid-column: 1 / -1; }
+    .stage-admin-actions, .stage-admin-actions form { align-items: stretch; }
+    .stage-delete { flex-wrap: wrap; }
+    .stage-delete select { inline-size: 100%; max-inline-size: none; }
+    .kanban-board { grid-auto-columns: minmax(min(86vw, 21rem), 21rem); }
+    .pagination { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pipeline-column { transition: none; }
+    .kanban-board { scroll-behavior: auto; }
+}

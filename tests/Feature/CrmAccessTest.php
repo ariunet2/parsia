@@ -14,29 +14,69 @@ class CrmAccessTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_public_pages_do_not_render_the_private_navigation(): void
+    {
+        foreach (['/', route('login')] as $url) {
+            $this->get($url)->assertOk()
+                ->assertDontSee('id="crm-menu"', false)
+                ->assertDontSee('id="menu-toggle"', false)
+                ->assertDontSee('href="'.route('crm.customers.index').'"', false)
+                ->assertDontSee('href="'.route('crm.bi.index').'"', false)
+                ->assertDontSee('crm-menu.js');
+        }
+
+        $this->get(route('login'))->assertSee('action="'.route('crm.login.store').'"', false);
+    }
+
+    public function test_guests_cannot_read_crm_pages_or_customer_api_records(): void
+    {
+        $customer = Customer::factory()->create();
+
+        foreach ([
+            route('crm.customers.index'),
+            route('crm.customers.show', $customer),
+            route('crm.dashboard'),
+            route('crm.follow-ups.index'),
+            route('crm.interactions.index'),
+            route('crm.notifications.index'),
+            route('crm.performance.index'),
+            route('crm.bi.index'),
+            route('crm.pipeline.index'),
+            route('crm.opportunities.index'),
+        ] as $url) {
+            $this->get($url)->assertRedirect(route('login'))->assertDontSee($customer->display_name);
+        }
+
+        $this->getJson(route('crm.api.customers.index'))->assertUnauthorized()->assertJsonMissingPath('data');
+        $this->getJson(route('crm.api.customers.show', $customer))->assertUnauthorized()->assertJsonMissingPath('data');
+    }
+
     public function test_login_and_logout_protect_the_crm(): void
     {
         $user = $this->userWithRole('sales_agent');
 
         $this->get(route('crm.customers.index'))->assertRedirect(route('login'));
         $this->get(route('login'))->assertOk();
-        $this->post(route('crm.login.store'), ['email' => $user->email, 'password' => 'incorrect'])
-            ->assertSessionHasErrors('login');
+        $this->post(route('crm.login.store'), ['phone' => $user->phone, 'password' => 'incorrect'])
+            ->assertSessionHasErrors('phone');
         $this->assertGuest();
 
-        $this->post(route('crm.login.store'), ['email' => $user->email, 'password' => 'password'])
+        $this->post(route('crm.login.store'), ['phone' => $user->phone, 'password' => 'password'])
             ->assertRedirect(route('crm.customers.index'));
         $this->assertAuthenticatedAs($user);
+        $this->get(route('login'))->assertRedirect(route('crm.customers.index'));
+        $this->get(route('crm.customers.index'))->assertOk()->assertSee('id="crm-menu"', false);
         $this->post(route('crm.logout'))->assertRedirect(route('login'));
         $this->assertGuest();
+        $this->get(route('crm.customers.index'))->assertRedirect(route('login'));
     }
 
     public function test_existing_users_without_a_crm_grant_are_denied(): void
     {
         $user = User::factory()->create();
 
-        $this->post(route('crm.login.store'), ['email' => $user->email, 'password' => 'password'])
-            ->assertSessionHasErrors('login');
+        $this->post(route('crm.login.store'), ['phone' => $user->phone, 'password' => 'password'])
+            ->assertSessionHasErrors('phone');
         $this->assertGuest();
         $this->actingAs($user)->get(route('crm.customers.index'))->assertForbidden();
     }
@@ -87,7 +127,7 @@ class CrmAccessTest extends TestCase
     public function test_demo_setup_does_not_reset_passwords_or_duplicate_customers(): void
     {
         $this->artisan('crm:demo')->assertSuccessful();
-        $manager = User::where('email', 'manager@crm.test')->sole();
+        $manager = User::where('phone', '09000000001')->sole();
         $passwordHash = $manager->password;
 
         $this->artisan('crm:demo')->assertSuccessful();
@@ -98,17 +138,17 @@ class CrmAccessTest extends TestCase
         $this->assertDatabaseHas('customer_accounting_ids', ['external_id' => 'demo-001']);
     }
 
-    public function test_demo_username_login_works_only_from_loopback_and_api_enforces_scope(): void
+    public function test_demo_phone_login_works_only_from_loopback_and_api_enforces_scope(): void
     {
         $this->artisan('crm:demo')->assertSuccessful();
 
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.14'])
-            ->post(route('crm.login.store'), ['login' => 'agent1', 'password' => '123456'])
-            ->assertSessionHasErrors('login');
+            ->post(route('crm.login.store'), ['phone' => '09000000003', 'password' => '123456'])
+            ->assertSessionHasErrors('phone');
         $this->assertGuest();
 
         $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])
-            ->post(route('crm.login.store'), ['login' => 'agent1', 'password' => '123456'])
+            ->post(route('crm.login.store'), ['phone' => '09000000003', 'password' => '123456'])
             ->assertRedirect(route('crm.customers.index'));
 
         $this->getJson(route('crm.api.customers.index'))->assertOk()

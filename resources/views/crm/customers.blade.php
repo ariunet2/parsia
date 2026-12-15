@@ -29,5 +29,5 @@
         @endif
     @endif
     </div>
-    <script defer src="{{ asset('crm-customers.js') }}"></script>
+    <script defer src="{{ url('crm-customers.js') }}"></script>
 @endsection

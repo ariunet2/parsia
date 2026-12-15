@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Crm;
 
 use App\Http\Resources\Crm\CustomerResource;
 use App\Models\Customer;
+use App\Models\CustomerFollowUp;
+use App\Models\CustomerInteraction;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -17,12 +19,38 @@ class CustomerController
         return view('crm.customers', ['customers' => $this->customers($request)]);
     }
 
-    public function show(Customer $customer): View
+    public function show(Request $request, Customer $customer): View
     {
         Gate::authorize('view', $customer);
+        $customer->load('assignedUser:id,name');
+        $activity = null;
+        if (Gate::allows('crm.activity.view', $customer)) {
+            $interactions = CustomerInteraction::query()->where('customer_id', $customer->id)
+                ->with(['user:id,name', 'followUp.assignedUser:id,name'])->orderByDesc('occurred_at')->orderByDesc('id')
+                ->simplePaginate(10, ['*'], 'interactions_page');
+            $followUps = CustomerFollowUp::query()->where('customer_id', $customer->id)->with('assignedUser:id,name')
+                ->orderByRaw('CASE WHEN completed_at IS NULL THEN 0 ELSE 1 END')
+                ->orderBy('due_at')->orderBy('id')->simplePaginate(10, ['*'], 'follow_ups_page');
+            $followUps->getCollection()->each(function (CustomerFollowUp $item) use ($customer): void {
+                $item->setRelation('customer', $customer);
+                $item->setAttribute('can_complete', Gate::allows('complete', $item));
+            });
+            $canAssign = Gate::allows('crm.activity.assign', $customer);
+            $activity = [
+                'interactions' => $interactions,
+                'followUps' => $followUps,
+                'lastContact' => CustomerInteraction::query()->where('customer_id', $customer->id)->where('type', 'phone')->orderByDesc('occurred_at')->orderByDesc('id')->first(),
+                'nextFollowUp' => CustomerFollowUp::query()->where('customer_id', $customer->id)->whereNull('completed_at')->orderBy('due_at')->orderBy('id')->first(),
+                'latestInteraction' => CustomerInteraction::query()->where('customer_id', $customer->id)->orderByDesc('occurred_at')->orderByDesc('id')->first(),
+                'assignees' => $canAssign ? app(CustomerActivityController::class)->eligibleAssignees($customer) : collect(),
+                'canCreate' => Gate::allows('crm.activity.create', $customer),
+                'canAssign' => $canAssign,
+            ];
+        }
 
         return view('crm.customer', [
-            'customer' => $customer->load('assignedUser:id,name'),
+            'customer' => $customer,
+            'activity' => $activity,
         ]);
     }
 

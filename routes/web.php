@@ -1,7 +1,18 @@
 <?php
 
+use App\Http\Controllers\Crm\ActivityLogController;
+use App\Http\Controllers\Crm\ActivityReportController;
+use App\Http\Controllers\Crm\ApiAdministrationController;
+use App\Http\Controllers\Crm\CustomerActivityController;
 use App\Http\Controllers\Crm\CustomerController;
+use App\Http\Controllers\Crm\FollowUpNotificationController;
+use App\Http\Controllers\Crm\SalesPipelineController;
+use App\Http\Controllers\Crm\SavedReportController;
 use App\Http\Controllers\Crm\SessionController;
+use App\Http\Controllers\Crm\RoleAdministrationController;
+use App\Http\Controllers\Crm\UserAdministrationController;
+use App\Http\Middleware\RequireCrmExecutive;
+use App\Http\Middleware\RequireCrmApiEnabled;
 use App\Http\Middleware\RestrictCrmDemo;
 use Illuminate\Support\Facades\Route;
 
@@ -17,12 +28,51 @@ Route::prefix('crm')->group(function () {
 
     Route::middleware(['auth', RestrictCrmDemo::class])->name('crm.')->group(function () {
         Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
+        Route::prefix('administration')->name('admin.')->middleware(RequireCrmExecutive::class)->group(function () {
+            Route::get('/api', [ApiAdministrationController::class, 'index'])->name('api.index');
+            Route::patch('/api', [ApiAdministrationController::class, 'update'])->name('api.update');
+            Route::patch('/api/almas', [ApiAdministrationController::class, 'updateAlmas'])->name('api.almas.update');
+            Route::post('/api/almas/sync', [ApiAdministrationController::class, 'syncAlmas'])->name('api.almas.sync');
+            Route::get('/users', [UserAdministrationController::class, 'index'])->name('users.index');
+            Route::post('/users', [UserAdministrationController::class, 'store'])->name('users.store');
+            Route::patch('/users/{user}', [UserAdministrationController::class, 'update'])->name('users.update');
+            Route::patch('/users/{user}/disable', [UserAdministrationController::class, 'disable'])->name('users.disable');
+            Route::get('/roles', [RoleAdministrationController::class, 'index'])->name('roles.index');
+            Route::post('/roles', [RoleAdministrationController::class, 'store'])->name('roles.store');
+            Route::patch('/roles/sales-financial', [RoleAdministrationController::class, 'salesFinancial'])->name('roles.sales-financial');
+            Route::patch('/roles/{role}', [RoleAdministrationController::class, 'update'])->name('roles.update');
+        });
+        Route::get('/pipeline', [SalesPipelineController::class, 'index'])->name('pipeline.index');
+        Route::post('/pipeline', [SalesPipelineController::class, 'storePipeline'])->name('pipeline.store');
+        Route::post('/pipeline/stages', [SalesPipelineController::class, 'storeStage'])->name('pipeline.stages.store');
+        Route::put('/pipeline/stages/order', [SalesPipelineController::class, 'orderStages'])->name('pipeline.stages.order');
+        Route::put('/pipeline/stages/{stage}', [SalesPipelineController::class, 'updateStage'])->name('pipeline.stages.update');
+        Route::delete('/pipeline/stages/{stage}', [SalesPipelineController::class, 'destroyStage'])->name('pipeline.stages.destroy');
+        Route::get('/opportunities', [SalesPipelineController::class, 'opportunities'])->name('opportunities.index');
+        Route::post('/opportunities', [SalesPipelineController::class, 'storeOpportunity'])->name('opportunities.store');
+        Route::get('/opportunities/{opportunity}', [SalesPipelineController::class, 'showOpportunity'])->name('opportunities.show');
+        Route::patch('/opportunities/{opportunity}', [SalesPipelineController::class, 'updateOpportunity'])->name('opportunities.update');
+        Route::patch('/opportunities/{opportunity}/move', [SalesPipelineController::class, 'moveOpportunity'])->name('opportunities.move');
+        Route::get('/dashboard', [ActivityReportController::class, 'dashboard'])->name('dashboard');
+        Route::get('/activity-history', [ActivityLogController::class, 'index'])->name('activity-history.index');
+        Route::get('/bi', [ActivityReportController::class, 'performance'])->name('bi.index');
+        Route::post('/bi/saved-reports', [SavedReportController::class, 'store'])->name('saved-reports.store');
+        Route::get('/bi/saved-reports/{savedReport}/open', [SavedReportController::class, 'open'])->name('saved-reports.open');
+        Route::delete('/bi/saved-reports/{savedReport}', [SavedReportController::class, 'destroy'])->name('saved-reports.destroy');
+        Route::get('/performance', [ActivityReportController::class, 'performance'])->name('performance.index');
+        Route::get('/notifications', [FollowUpNotificationController::class, 'index'])->name('notifications.index');
+        Route::patch('/notifications/{notification}', [FollowUpNotificationController::class, 'update'])->name('notifications.update');
         Route::get('/', [CustomerController::class, 'index'])->name('customers.index');
+        Route::get('/interactions', [CustomerActivityController::class, 'interactions'])->name('interactions.index');
+        Route::get('/follow-ups', [CustomerActivityController::class, 'followUps'])->name('follow-ups.index');
         Route::get('/customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
+        Route::post('/customers/{customer}/interactions', [CustomerActivityController::class, 'storeInteraction'])->name('customers.interactions.store');
+        Route::post('/customers/{customer}/follow-ups', [CustomerActivityController::class, 'storeFollowUp'])->name('customers.follow-ups.store');
+        Route::patch('/customers/{customer}/follow-ups/{followUp}/complete', [CustomerActivityController::class, 'completeFollowUp'])->name('customers.follow-ups.complete');
     });
 });
 
-Route::middleware(['auth', RestrictCrmDemo::class])
+Route::middleware(['auth', RestrictCrmDemo::class, RequireCrmApiEnabled::class])
     ->prefix('api/crm/v1')
     ->name('crm.api.')
     ->group(function () {

@@ -1,7 +1,6 @@
-@extends('crm.layout')
+@extends('crm.public-layout')
 
 @section('title', 'ورود به CRM')
-@section('main-class', 'narrow')
 
 @section('content')
     <h1>ورود به CRM</h1>
@@ -14,9 +13,9 @@
     @endif
     <form class="panel fields" method="POST" action="{{ route('crm.login.store') }}">
         @csrf
-        <label for="login">نام کاربری یا ایمیل</label>
-        <input id="login" name="login" type="text" dir="ltr" autocomplete="username" value="{{ old('login') }}" required
-            @error('login') aria-invalid="true" aria-describedby="login-errors" @enderror>
+        <label for="phone">شماره تماس</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="username" value="{{ old('phone') }}" required
+            @error('phone') aria-invalid="true" aria-describedby="login-errors" @enderror>
         <label for="password">رمز عبور</label>
         <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" required
             @error('password') aria-invalid="true" aria-describedby="login-errors" @enderror>

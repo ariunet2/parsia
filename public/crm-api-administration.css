@@ -1,0 +1,118 @@
+.api-admin {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+}
+
+.api-admin .api-admin__section {
+    min-width: 0;
+    margin: 0;
+}
+
+.api-admin__heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem 1rem;
+    margin-block-end: 1rem;
+}
+
+.api-admin__heading h2 {
+    margin: 0 0 .25rem;
+    font-size: 1.125rem;
+}
+
+.api-admin__heading p,
+.api-admin__empty,
+.api-admin small {
+    margin: 0;
+    color: var(--muted);
+}
+
+.api-admin__status {
+    padding: .25rem .65rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: .8125rem;
+}
+
+.api-admin__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .9rem;
+}
+
+.api-admin__wide {
+    grid-column: 1 / -1;
+}
+
+.api-admin label,
+.api-admin small {
+    display: block;
+}
+
+.api-admin input,
+.api-admin select {
+    width: 100%;
+    min-height: 44px;
+    margin-block: .25rem;
+    font: inherit;
+}
+
+.api-admin button {
+    min-height: 44px;
+}
+
+.api-admin__actions {
+    margin-block-start: .9rem;
+}
+
+.api-admin .api-admin__error {
+    margin: .25rem 0 0;
+    color: var(--danger);
+}
+
+.api-admin__empty {
+    padding: 1rem;
+    border: 1px dashed var(--line);
+    border-radius: .75rem;
+}
+
+.api-admin__runs {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.api-admin__runs li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .25rem .75rem;
+    padding-block: .65rem;
+    border-block-start: 1px solid var(--line);
+}
+
+.api-admin__runs li span {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 1050px) {
+    .api-admin {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 520px) {
+    .api-admin__fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .api-admin__heading form,
+    .api-admin button {
+        width: 100%;
+    }
+}
