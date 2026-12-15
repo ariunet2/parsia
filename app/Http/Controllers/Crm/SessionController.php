@@ -44,15 +44,16 @@ class SessionController
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('crm.customers.index'));
+        return redirect()->route('crm.dashboard');
     }
 
-    public function destroy(Request $request): RedirectResponse
-    {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+   public function destroy(\Illuminate\Http\Request $request): \Illuminate\Http\RedirectResponse
+{
+    \Illuminate\Support\Facades\Auth::logout();
 
-        return redirect()->route('login');
-    }
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->route('login');
+}
 }
