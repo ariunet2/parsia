@@ -2,6 +2,7 @@
 
 namespace App\Crm\Reporting;
 
+use App\Crm\Activity\ActivityTime;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -48,9 +49,12 @@ final class CommerceImporter
 
         $rows = array_values($document['lines'] ?? []);
         $this->validateLines($rows, $type === 'return' ? -1 : 1);
-        $invoicedAt = CarbonImmutable::parse($document['invoiced_at'])->utc()->format('Y-m-d H:i:s');
+        $moment = CarbonImmutable::parse($document['invoiced_at'])->utc();
+        $invoicedAt = $moment->format('Y-m-d H:i:s');
+        [$jalaliYear, $jalaliMonth] = JalaliCalendar::parts($moment);
+        $localDate = $moment->setTimezone(ActivityTime::TIMEZONE)->format('Y-m-d');
 
-        return DB::transaction(function () use ($sales, $sourceId, $document, $headers, $lines, $foreignKey, $party, $type, $status, $externalId, $rows, $invoicedAt): int {
+        return DB::transaction(function () use ($sales, $sourceId, $document, $headers, $lines, $foreignKey, $party, $type, $status, $externalId, $rows, $invoicedAt, $localDate, $jalaliYear, $jalaliMonth): int {
             $now = now();
             $values = [
                 'document_type' => $type,
@@ -58,6 +62,9 @@ final class CommerceImporter
                 'number' => $document['number'] ?? null,
                 $party => (int) $document[$party],
                 'invoiced_at' => $invoicedAt,
+                'local_date' => $localDate,
+                'jalali_year' => $jalaliYear,
+                'jalali_month' => $jalaliMonth,
                 'updated_at' => $now,
             ];
             if ($sales) {
@@ -110,7 +117,7 @@ final class CommerceImporter
                 throw new InvalidArgumentException('شمارهٔ ردیف تکراری است.');
             }
             $numbers[(int) $row['line_no']] = true;
-            foreach (['quantity', 'discount_amount', 'net_amount'] as $field) {
+            foreach (['quantity', 'discount_amount', 'net_amount', 'cost_amount'] as $field) {
                 if (isset($row[$field]) && $sign * (float) $row[$field] < 0) {
                     throw new InvalidArgumentException('علامت مقادیر با نوع سند (فاکتور یا برگشت) سازگار نیست.');
                 }

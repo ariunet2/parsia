@@ -24,3 +24,7 @@
 ## نوشتن داده
 
 همگام‌سازی حسابداری فقط از `App\Crm\Reporting\CommerceImporter` استفاده کند: `importSales()` و `importPurchase()`. ورودی و اعتبارسنجی علامت‌ها در همان کلاس است.
+
+## ستون‌های تقویم
+
+`sales_invoices` و `purchase_invoices` سه ستون `local_date` (روز میلادی به وقت تهران)، `jalali_year` و `jalali_month` دارند. `CommerceImporter` آن‌ها را از `invoiced_at` پر می‌کند و گزارش‌های روزانه، ماهانه و سالانه با گروه‌بندی روی همین ستون‌ها بدون وابستگی به تابع‌های تاریخ دیتابیس کار می‌کنند. فیلتر بازهٔ زمانی همچنان روی `invoiced_at` (UTC) است.
