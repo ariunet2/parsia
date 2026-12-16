@@ -54,3 +54,9 @@ GET /crm/bi/reports/sales?view=breakdown&dimension=product_group&from=2026-12-01
 - قواعد و آستانه‌ها در سطر ۱ جدول `crm_bi_settings` (ستون `alert_rules` JSON) بازنویسی می‌شوند: `purchase_delay` (تأخیر در چرخهٔ معمول خرید)، `sales_drop` (افت خرید نسبت به دورهٔ مشابه)، `complementary_product` (پیشنهاد محصول مکمل) و `seasonal_opportunity` (فرصت مناسبتی). مقادیر پیش‌فرض در `App\Crm\Alerts\AlertRules` مستند شده‌اند.
 - `POST /crm/bi/alerts/{alert}/convert` با `target=follow_up` (وظیفهٔ تماس با اولویت متناسب با اهمیت) یا `target=opportunity` (فرصت فروش در مسیر «فروش مجدد» با یادداشت دلیل) و پارامترهای اختیاری `due_on`، `value` و `probability` — نیازمند مجوز `crm.activity.assign`.
 - `PATCH /crm/bi/alerts/{alert}/dismiss` — کنار گذاشتن هشدار با ثبت کاربر و زمان.
+
+## کمپین مشتریان غیرفعال (اتصال گزارش به کار روزانه)
+
+- `POST /crm/bi/campaigns` (نام مسیر: `crm.bi.campaigns.store`) — نیازمند مجوزهای `crm.reports.view` و `crm.activity.assign`. مدیر عنوان کمپین، `customer_ids` انتخابی از گزارش مشتریان بدون خرید، `due_on` (تاریخ تماس)، `measure_days` (پنجرهٔ سنجش، ۷ تا ۳۶۵ روز، پیش‌فرض ۳۰) و `notes` را می‌فرستد. برای هر مشتری یک وظیفهٔ تماس تلفنی با اولویت «مهم» روی کارشناس واگذارشدهٔ او ساخته می‌شود.
+- `GET /crm/bi/campaigns` — فهرست کمپین‌ها با شمار هدف‌ها.
+- `GET /crm/bi/campaigns/{campaign}` — گزارش کمپین: برای هر هدف وضعیت تماس (`open`/`overdue`/`completed`)، زمان و متن نتیجه، شمار فاکتور و ارزش خرید مجدد در پنجرهٔ سنجش؛ خلاصهٔ `target_count`، `completed_calls`، `repurchase_customers` و `repurchase_net_sales`.

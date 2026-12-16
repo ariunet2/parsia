@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Crm\ActivityLogController;
 use App\Http\Controllers\Crm\BiReportController;
+use App\Http\Controllers\Crm\CampaignController;
 use App\Http\Controllers\Crm\ActivityReportController;
 use App\Http\Controllers\Crm\ApiAdministrationController;
 use App\Http\Controllers\Crm\CustomerActivityController;
@@ -75,6 +76,9 @@ Route::prefix('crm')->group(function () {
         Route::get('/bi/alerts', [SalesAlertController::class, 'index'])->name('bi.alerts.index');
         Route::post('/bi/alerts/{alert}/convert', [SalesAlertController::class, 'convert'])->name('bi.alerts.convert');
         Route::patch('/bi/alerts/{alert}/dismiss', [SalesAlertController::class, 'dismiss'])->name('bi.alerts.dismiss');
+        Route::get('/bi/campaigns', [CampaignController::class, 'index'])->name('bi.campaigns.index');
+        Route::post('/bi/campaigns', [CampaignController::class, 'store'])->name('bi.campaigns.store');
+        Route::get('/bi/campaigns/{campaign}', [CampaignController::class, 'show'])->name('bi.campaigns.show');
         Route::post('/bi/saved-reports', [SavedReportController::class, 'store'])->name('saved-reports.store');
         Route::get('/bi/saved-reports/{savedReport}/open', [SavedReportController::class, 'open'])->name('saved-reports.open');
         Route::delete('/bi/saved-reports/{savedReport}', [SavedReportController::class, 'destroy'])->name('saved-reports.destroy');

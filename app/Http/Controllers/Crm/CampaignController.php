@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers\Crm;
+
+use App\Crm\Campaigns\InactiveCampaigns;
+use App\Models\CustomerCampaign;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
+
+/**
+ * API کمپین‌های مشتریان غیرفعال: ساخت کمپین گروهی از فهرست انتخابی مدیر،
+ * فهرست کمپین‌ها و گزارش نتیجهٔ تماس‌ها و خرید مجدد.
+ */
+class CampaignController
+{
+    public function store(Request $request, InactiveCampaigns $campaigns): JsonResponse
+    {
+        $user = $this->authorized($request);
+
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'customer_ids' => ['required', 'array', 'min:1'],
+            'customer_ids.*' => ['required', 'integer', 'distinct'],
+            'due_on' => ['required', 'date', 'after_or_equal:today'],
+            'measure_days' => ['nullable', 'integer', 'between:7,365'],
+            'notes' => ['nullable', 'string', 'max:5000'],
+        ], [
+            'title.required' => 'عنوان کمپین الزامی است.',
+            'customer_ids.required' => 'فهرست مشتریان الزامی است.',
+            'customer_ids.min' => 'حداقل یک مشتری را انتخاب کنید.',
+            'customer_ids.*.distinct' => 'مشتریان نباید تکراری باشند.',
+            'due_on.after_or_equal' => 'تاریخ تماس نمی‌تواند در گذشته باشد.',
+        ]);
+
+        $campaign = $campaigns->create(
+            $user,
+            $data['title'],
+            $data['customer_ids'],
+            Carbon::parse($data['due_on']),
+            (int) ($data['measure_days'] ?? 30),
+            $data['notes'] ?? null,
+        );
+
+        return response()->json([
+            'status' => 'created',
+            'campaign_id' => $campaign->id,
+            'target_count' => $campaign->targets()->count(),
+        ], 201);
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $this->authorized($request);
+
+        $campaigns = CustomerCampaign::query()->withCount('targets')
+            ->orderByDesc('created_at')->orderByDesc('id')->limit(100)->get();
+
+        return response()->json(['campaigns' => $campaigns->map(fn (CustomerCampaign $campaign): array => [
+            'id' => $campaign->id,
+            'title' => $campaign->title,
+            'created_at' => $campaign->created_at?->toIso8601String(),
+            'due_on' => $campaign->due_on?->toDateString(),
+            'measure_days' => (int) $campaign->measure_days,
+            'target_count' => $campaign->targets_count,
+        ])->all()]);
+    }
+
+    public function show(Request $request, CustomerCampaign $campaign, InactiveCampaigns $campaigns): JsonResponse
+    {
+        $this->authorized($request);
+
+        return response()->json($campaigns->report($campaign));
+    }
+
+    private function authorized(Request $request): ?\App\Models\User
+    {
+        $user = $request->user();
+        abort_unless($user !== null && $user->hasPermission('crm.access') && $user->hasPermission('crm.reports.view'), 403);
+        abort_unless($user->hasPermission('crm.activity.assign'), 403);
+
+        return $user;
+    }
+}
