@@ -133,14 +133,14 @@ class CrmCommerceFeedTest extends TestCase
         $this->artisan('crm:demo')
             ->assertExitCode(0);
         $this->artisan('crm:demo-commerce')
-            ->expectsOutputToContain('Imported 3 products, 2 suppliers, 4 sales documents, 2 purchase documents and 3 balances.')
+            ->expectsOutputToContain('Imported 4 products, 3 suppliers, 12 sales documents, 6 purchase documents and 3 balances.')
             ->assertExitCode(0);
 
-        $this->assertSame(4, DB::table('sales_invoices')->count());
-        $this->assertSame(2, DB::table('purchase_invoices')->count());
+        $this->assertSame(12, DB::table('sales_invoices')->count());
+        $this->assertSame(6, DB::table('purchase_invoices')->count());
         $this->assertSame(3, DB::table('customer_account_balances')->count());
         $agent = DB::table('users')->where('username', 'agent1')->value('id');
-        $this->assertSame((int) $agent, (int) DB::table('sales_invoices')->where('external_id', 'FS-1001')->value('assigned_user_id'));
+        $this->assertSame((int) $agent, (int) DB::table('sales_invoices')->where('external_id', 'FS-1405-0006')->value('assigned_user_id'));
     }
 
     /** @param array<string, list<array<string, mixed>>> $payload */

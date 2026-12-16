@@ -12,7 +12,7 @@
             "code": "102",
             "name": "کلید مینیاتوری 16 آمپر",
             "group_code": "تجهیز",
-            "group_name": "گروه تجهیزات",
+            "group_name": "گروه تجهیزات حفاظتی",
             "unit": "عدد",
             "weight_kg": 0.2
         },
@@ -23,6 +23,14 @@
             "group_name": "گروه روشنایی",
             "unit": "عدد",
             "weight_kg": 0.1
+        },
+        {
+            "code": "104",
+            "name": "سرپیچ و وصلهٔ مسی",
+            "group_code": "کابل",
+            "group_name": "گروه کابل و سیم",
+            "unit": "بسته",
+            "weight_kg": 0.5
         }
     ],
     "suppliers": [
@@ -33,15 +41,19 @@
         {
             "code": "SUP-02",
             "name": "تأمین‌کنندهٔ نمونهٔ مرکز"
+        },
+        {
+            "code": "SUP-03",
+            "name": "تأمین‌کنندهٔ نمونهٔ روشنایی"
         }
     ],
     "sales": [
         {
-            "external_id": "FS-1001",
+            "external_id": "FS-1404-0001",
             "number": "1001",
             "customer": "demo-001",
             "agent": "agent1",
-            "invoiced_at": "2026-11-02 09:30:00",
+            "invoiced_at": "2025-12-03 09:30:00",
             "document_type": "invoice",
             "status": "final",
             "lines": [
@@ -49,8 +61,8 @@
                     "line_no": 1,
                     "product": "101",
                     "quantity": 10,
-                    "unit_price": 950000,
-                    "discount_amount": 500000,
+                    "unit_price": 920000,
+                    "discount_amount": 200000,
                     "net_amount": 9000000,
                     "cost_amount": 6500000
                 },
@@ -66,11 +78,11 @@
             ]
         },
         {
-            "external_id": "FS-1002",
+            "external_id": "FS-1404-0002",
             "number": "1002",
             "customer": "demo-002",
             "agent": "agent2",
-            "invoiced_at": "2026-12-04 11:00:00",
+            "invoiced_at": "2025-12-18 11:00:00",
             "document_type": "invoice",
             "status": "final",
             "lines": [
@@ -86,8 +98,134 @@
             ]
         },
         {
-            "external_id": "FS-1003",
+            "external_id": "FR-1404-0001",
+            "number": "R-11",
+            "customer": "demo-002",
+            "agent": "agent2",
+            "invoiced_at": "2025-12-25 10:00:00",
+            "document_type": "return",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "102",
+                    "quantity": -2,
+                    "unit_price": 700000,
+                    "discount_amount": 0,
+                    "net_amount": -1400000
+                }
+            ]
+        },
+        {
+            "external_id": "FS-1405-0003",
             "number": "1003",
+            "customer": "demo-001",
+            "agent": "agent1",
+            "invoiced_at": "2026-10-12 09:00:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "101",
+                    "quantity": 8,
+                    "unit_price": 950000,
+                    "discount_amount": 100000,
+                    "net_amount": 7500000,
+                    "cost_amount": 5200000
+                },
+                {
+                    "line_no": 2,
+                    "product": "104",
+                    "quantity": 20,
+                    "unit_price": 240000,
+                    "discount_amount": 0,
+                    "net_amount": 4800000,
+                    "cost_amount": 3000000
+                }
+            ]
+        },
+        {
+            "external_id": "FS-1405-0004",
+            "number": "1004",
+            "customer": "demo-002",
+            "agent": "agent2",
+            "invoiced_at": "2026-11-04 11:30:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "102",
+                    "quantity": 20,
+                    "unit_price": 720000,
+                    "discount_amount": 400000,
+                    "net_amount": 14000000,
+                    "cost_amount": 10000000
+                },
+                {
+                    "line_no": 2,
+                    "product": "103",
+                    "quantity": 30,
+                    "unit_price": 160000,
+                    "discount_amount": 0,
+                    "net_amount": 4800000,
+                    "cost_amount": 2800000
+                }
+            ]
+        },
+        {
+            "external_id": "FS-1405-0005",
+            "number": "1005",
+            "customer": "demo-001",
+            "agent": "agent1",
+            "invoiced_at": "2026-11-20 15:20:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "101",
+                    "quantity": 6,
+                    "unit_price": 1000000,
+                    "discount_amount": 0,
+                    "net_amount": 6000000,
+                    "cost_amount": 4200000
+                }
+            ]
+        },
+        {
+            "external_id": "FS-1405-0006",
+            "number": "1006",
+            "customer": "demo-003",
+            "agent": "agent1",
+            "invoiced_at": "2026-12-05 10:00:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "103",
+                    "quantity": 120,
+                    "unit_price": 150000,
+                    "discount_amount": 600000,
+                    "net_amount": 17400000,
+                    "cost_amount": 10200000
+                },
+                {
+                    "line_no": 2,
+                    "product": "102",
+                    "quantity": 12,
+                    "unit_price": 700000,
+                    "discount_amount": 0,
+                    "net_amount": 8400000,
+                    "cost_amount": 6000000
+                }
+            ]
+        },
+        {
+            "external_id": "FS-1405-0007",
+            "number": "1007",
             "customer": "demo-001",
             "agent": "agent1",
             "invoiced_at": "2026-12-08 15:20:00",
@@ -106,11 +244,31 @@
             ]
         },
         {
-            "external_id": "FR-1001",
-            "number": "R-21",
+            "external_id": "FS-1405-0008",
+            "number": "1008",
             "customer": "demo-002",
             "agent": "agent2",
             "invoiced_at": "2026-12-10 10:00:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "102",
+                    "quantity": 25,
+                    "unit_price": 700000,
+                    "discount_amount": 250000,
+                    "net_amount": 17250000,
+                    "cost_amount": 12500000
+                }
+            ]
+        },
+        {
+            "external_id": "FR-1405-0002",
+            "number": "R-21",
+            "customer": "demo-002",
+            "agent": "agent2",
+            "invoiced_at": "2026-12-11 10:00:00",
             "document_type": "return",
             "status": "final",
             "lines": [
@@ -123,14 +281,53 @@
                     "net_amount": -1400000
                 }
             ]
+        },
+        {
+            "external_id": "FS-1405-0009",
+            "number": "1009",
+            "customer": "demo-003",
+            "agent": "agent1",
+            "invoiced_at": "2026-12-14 09:00:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "103",
+                    "quantity": 80,
+                    "unit_price": 150000,
+                    "discount_amount": 0,
+                    "net_amount": 12000000,
+                    "cost_amount": 7000000
+                }
+            ]
+        },
+        {
+            "external_id": "FX-1405-0010",
+            "number": "1010",
+            "customer": "demo-002",
+            "agent": "agent2",
+            "invoiced_at": "2026-12-15 10:00:00",
+            "document_type": "invoice",
+            "status": "cancelled",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "102",
+                    "quantity": 9,
+                    "unit_price": 700000,
+                    "discount_amount": 0,
+                    "net_amount": 6300000
+                }
+            ]
         }
     ],
     "purchases": [
         {
-            "external_id": "FP-2001",
+            "external_id": "FP-1404-2001",
             "number": "2001",
             "supplier": "SUP-01",
-            "invoiced_at": "2026-10-20 08:00:00",
+            "invoiced_at": "2025-10-20 08:00:00",
             "document_type": "invoice",
             "status": "final",
             "lines": [
@@ -144,19 +341,19 @@
                 },
                 {
                     "line_no": 2,
-                    "product": "103",
-                    "quantity": 200,
-                    "unit_price": 85000,
+                    "product": "104",
+                    "quantity": 100,
+                    "unit_price": 150000,
                     "discount_amount": 500000,
-                    "net_amount": 16500000
+                    "net_amount": 14500000
                 }
             ]
         },
         {
-            "external_id": "FP-2002",
+            "external_id": "FP-1404-2002",
             "number": "2002",
             "supplier": "SUP-02",
-            "invoiced_at": "2026-11-15 09:00:00",
+            "invoiced_at": "2025-11-15 09:00:00",
             "document_type": "invoice",
             "status": "final",
             "lines": [
@@ -167,6 +364,86 @@
                     "unit_price": 480000,
                     "discount_amount": 0,
                     "net_amount": 48000000
+                }
+            ]
+        },
+        {
+            "external_id": "FP-1405-2003",
+            "number": "2003",
+            "supplier": "SUP-01",
+            "invoiced_at": "2026-09-18 08:00:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "101",
+                    "quantity": 90,
+                    "unit_price": 650000,
+                    "discount_amount": 0,
+                    "net_amount": 58500000
+                },
+                {
+                    "line_no": 2,
+                    "product": "104",
+                    "quantity": 120,
+                    "unit_price": 160000,
+                    "discount_amount": 0,
+                    "net_amount": 19200000
+                }
+            ]
+        },
+        {
+            "external_id": "FP-1405-2004",
+            "number": "2004",
+            "supplier": "SUP-02",
+            "invoiced_at": "2026-10-25 09:00:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "102",
+                    "quantity": 120,
+                    "unit_price": 500000,
+                    "discount_amount": 1000000,
+                    "net_amount": 59000000
+                }
+            ]
+        },
+        {
+            "external_id": "FP-1405-2005",
+            "number": "2005",
+            "supplier": "SUP-03",
+            "invoiced_at": "2026-11-05 09:00:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "103",
+                    "quantity": 400,
+                    "unit_price": 85000,
+                    "discount_amount": 500000,
+                    "net_amount": 33500000
+                }
+            ]
+        },
+        {
+            "external_id": "FP-1405-2006",
+            "number": "2006",
+            "supplier": "SUP-02",
+            "invoiced_at": "2026-12-02 09:00:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "102",
+                    "quantity": 80,
+                    "unit_price": 520000,
+                    "discount_amount": 0,
+                    "net_amount": 41600000
                 }
             ]
         }
