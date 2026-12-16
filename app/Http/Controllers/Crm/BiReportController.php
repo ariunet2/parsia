@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Crm;
 
 use App\Crm\Reporting\CustomerReport;
 use App\Crm\Reporting\PurchaseReport;
+use App\Crm\Reporting\RfmReport;
+use App\Crm\Reporting\SeasonalAnalysis;
 use App\Crm\Reporting\ReportAccess;
 use App\Crm\Reporting\ReportFilter;
 use App\Crm\Reporting\SalesReport;
@@ -140,6 +142,28 @@ class BiReportController
             'range' => $this->range($filter),
             'rows' => $rows,
         ]);
+    }
+
+    public function rfm(Request $request): JsonResponse
+    {
+        $user = $this->authorized();
+        $data = $this->validated($request, [
+            'view' => ['nullable', 'string', Rule::in(['segments', 'counts', 'seasonal', 'occasions'])],
+            'limit' => ['nullable', 'integer', 'between:1,500'],
+        ]);
+        $filter = ReportFilter::fromArray($request->all());
+        $limit = (int) ($data['limit'] ?? 100);
+        $view = $data['view'] ?? 'segments';
+        $seasonal = new SeasonalAnalysis($user);
+
+        $payload = match ($view) {
+            'counts' => ['counts' => (new RfmReport($user))->segmentCounts($filter)],
+            'seasonal' => ['rows' => $seasonal->rows($filter, $limit)],
+            'occasions' => ['occasions' => $seasonal->occasions()],
+            default => ['segments' => RfmReport::SEGMENTS, 'rows' => (new RfmReport($user))->segments($filter, $limit)],
+        };
+
+        return response()->json(['view' => $view, 'range' => $this->range($filter)] + $payload);
     }
 
     protected function authorized(): User
