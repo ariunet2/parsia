@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Crm\ActivityLogController;
+use App\Http\Controllers\Crm\BiReportController;
 use App\Http\Controllers\Crm\ActivityReportController;
 use App\Http\Controllers\Crm\ApiAdministrationController;
 use App\Http\Controllers\Crm\CustomerActivityController;
@@ -66,6 +67,7 @@ Route::prefix('crm')->group(function () {
         Route::get('/dashboard', [ActivityReportController::class, 'dashboard'])->name('dashboard');
         Route::get('/activity-history', [ActivityLogController::class, 'index'])->name('activity-history.index');
         Route::get('/bi', [ActivityReportController::class, 'performance'])->name('bi.index');
+        Route::get('/bi/reports/sales', [BiReportController::class, 'sales'])->name('bi.reports.sales');
         Route::post('/bi/saved-reports', [SavedReportController::class, 'store'])->name('saved-reports.store');
         Route::get('/bi/saved-reports/{savedReport}/open', [SavedReportController::class, 'open'])->name('saved-reports.open');
         Route::delete('/bi/saved-reports/{savedReport}', [SavedReportController::class, 'destroy'])->name('saved-reports.destroy');
