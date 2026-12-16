@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Crm;
 
+use App\Crm\Reporting\CustomerReport;
 use App\Crm\Reporting\PurchaseReport;
 use App\Crm\Reporting\ReportAccess;
 use App\Crm\Reporting\ReportFilter;
@@ -109,6 +110,36 @@ class BiReportController
             ]),
             default => response()->json(['view' => 'summary', 'range' => $this->range($filter)] + $report->summary($filter)),
         };
+    }
+
+    public function customers(Request $request): JsonResponse
+    {
+        $user = $this->authorized();
+        $data = $this->validated($request, [
+            'view' => ['nullable', 'string', Rule::in(['rows', 'top', 'no-purchase', 'movement', 'pareto'])],
+            'metric' => ['nullable', 'string', Rule::in(CustomerReport::METRICS)],
+            'direction' => ['nullable', 'string', Rule::in(['increasing', 'decreasing'])],
+            'limit' => ['nullable', 'integer', 'between:1,500'],
+        ]);
+        $filter = ReportFilter::fromArray($request->all());
+        $report = new CustomerReport($user);
+        $limit = (int) ($data['limit'] ?? 100);
+
+        $view = $data['view'] ?? 'rows';
+        $rows = match ($view) {
+            'top' => $report->top($filter, $data['metric'] ?? 'net_sales', $limit),
+            'no-purchase' => $report->noPurchase($filter, $limit),
+            'movement' => $report->movement($filter, $data['direction'] ?? 'increasing', $limit),
+            'pareto' => $report->pareto($filter, $limit),
+            default => $report->rows($filter, $data['metric'] ?? 'net_sales', $limit),
+        };
+
+        return response()->json([
+            'view' => $view,
+            'metric' => $data['metric'] ?? 'net_sales',
+            'range' => $this->range($filter),
+            'rows' => $rows,
+        ]);
     }
 
     protected function authorized(): User

@@ -28,3 +28,13 @@ GET /crm/bi/reports/sales?view=breakdown&dimension=product_group&from=2026-12-01
 - `view=product-price-trends&limit`: برای کالاهای پر خرید، سری ماهانهٔ میانگین قیمت خرید در `months`.
 - `view=versus-sales&limit`: به تفکیک کالا، `net_purchase`، `net_sales` (با محدودهٔ دید مشتری کاربر) و تفاوت آن دو.
 - `view=profitability&dimension=product|customer|product_group&compare`: سود ناخالص و حاشیهٔ سود از سمت فروش؛ نیازمند مجوز `crm.sales.fields.profit.view`.
+
+## گزارش مشتریان
+
+`GET /crm/bi/reports/customers` (نام مسیر: `crm.bi.reports.customers`) — هر ردیف شامل `net_sales`، `invoice_count`، `average_order_value`، `quantity`، `distinct_products` (تنوع سبد)، `interval_days` (میانگین فاصلهٔ خریدها در روز)، `first/last_purchase_at`، `days_since_last_purchase`، `is_new`، `is_returning`، `previous_net_sales`، `change` و `movement` است. `movement` یکی از `increasing`، `decreasing`، `flat`، `new`، `returning` یا `no_purchase` است؛ آستانهٔ تشخیص افزایش/کاهش ۱۰٪ نسبی است. با مجوز سود، `gross_profit` و `margin_percent` هم افزوده می‌شود.
+
+- `view=rows` (پیش‌فرض): همهٔ مشتریان قابل‌دیدن مرتب بر پایهٔ `metric=net_sales|gross_profit`؛ مشتریان بدون خرید مقدار صفر دارند.
+- `view=top`: فقط خریداران مرتب بر پایهٔ متریک.
+- `view=no-purchase`: مشتریان بدون خرید در دوره با روزهای گذشته از آخرین خرید.
+- `view=movement&direction=increasing|decreasing`.
+- `view=pareto`: مرتب با `rank`، `cumulative_share_percent` و پرچم `in_first_80_percent`.

@@ -69,6 +69,7 @@ Route::prefix('crm')->group(function () {
         Route::get('/bi', [ActivityReportController::class, 'performance'])->name('bi.index');
         Route::get('/bi/reports/sales', [BiReportController::class, 'sales'])->name('bi.reports.sales');
         Route::get('/bi/reports/purchase', [BiReportController::class, 'purchase'])->name('bi.reports.purchase');
+        Route::get('/bi/reports/customers', [BiReportController::class, 'customers'])->name('bi.reports.customers');
         Route::post('/bi/saved-reports', [SavedReportController::class, 'store'])->name('saved-reports.store');
         Route::get('/bi/saved-reports/{savedReport}/open', [SavedReportController::class, 'open'])->name('saved-reports.open');
         Route::delete('/bi/saved-reports/{savedReport}', [SavedReportController::class, 'destroy'])->name('saved-reports.destroy');
