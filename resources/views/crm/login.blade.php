@@ -2,7 +2,16 @@
 
 @section('title', 'ورود به CRM')
 
+@section('head')
+    <link rel="stylesheet" href="{{ url('crm-settings.css') }}">
+@endsection
+
 @section('content')
+    @php($organization = app(\App\Crm\Administration\OrganizationSettings::class)->get())
+    <div class="login-brand">
+        @if ($organization['logo'])<img class="organization-logo" src="{{ route('crm.brand.logo') }}" alt="">@endif
+        <p class="eyebrow">{{ $organization['name'] }}</p>
+    </div>
     <h1>ورود به CRM</h1>
     @if ($errors->any())
         <ul class="errors" id="login-errors" role="alert">

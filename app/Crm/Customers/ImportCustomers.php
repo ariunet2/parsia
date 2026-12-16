@@ -5,6 +5,7 @@ namespace App\Crm\Customers;
 use App\Models\AccountingSource;
 use App\Models\Customer;
 use App\Models\CustomerAccountingId;
+use App\Support\UserPhone;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -26,6 +27,10 @@ final class ImportCustomers
                     ->where('external_id', $row['external_id'])
                     ->first();
                 $fields = array_intersect_key($row, array_flip(['display_name', 'city', 'phone']));
+                $mobile = UserPhone::normalize($fields['phone'] ?? '');
+                if (preg_match(UserPhone::PATTERN, $mobile) === 1) {
+                    $fields['mobile'] = $mobile;
+                }
 
                 if ($identity !== null) {
                     $identity->customer->update($fields);

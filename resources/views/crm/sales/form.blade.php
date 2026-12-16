@@ -59,8 +59,11 @@
             </div>
         @endif
         <div class="field">
-            <label for="opportunity-value">ارزش احتمالی (تومان)</label>
-            <input id="opportunity-value" name="value" type="number" min="0" step="1" inputmode="numeric" value="{{ old('value', $opportunity?->value) }}" required>
+            @php($organization = app(\App\Crm\Administration\OrganizationSettings::class))
+            @php($currency = old('value_currency', $organization->get()['currency']))
+            <input type="hidden" name="value_currency" value="{{ $currency }}">
+            <label for="opportunity-value">ارزش احتمالی ({{ $currency === 'rial' ? 'ریال' : 'تومان' }})</label>
+            <input id="opportunity-value" name="value" type="number" min="0" step="0.01" inputmode="decimal" value="{{ old('value', $organization->displayAmount($opportunity?->value)) }}" required>
             @error('value')<span class="field-error">{{ $message }}</span>@enderror
         </div>
         <div class="field">
@@ -84,8 +87,8 @@
         </fieldset>
         <div class="field">
             <label for="opportunity-follow-up">موعد پیگیری</label>
-            <input id="opportunity-follow-up" name="follow_up_at" type="datetime-local" lang="fa-IR" value="{{ old('follow_up_at', $opportunity?->follow_up_at?->timezone(config('crm.timezone', 'Asia/Tehran'))?->format('Y-m-d\TH:i')) }}">
-            <span class="hint">زمان بر اساس منطقهٔ زمانی تهران ثبت می‌شود.</span>
+            <input id="opportunity-follow-up" name="follow_up_at" type="text" dir="ltr" maxlength="16" placeholder="۱۴۰۵/۰۹/۲۴ ۱۴:۳۰" aria-describedby="opportunity-follow-up-hint" value="{{ old('follow_up_at', $opportunity?->follow_up_at ? \App\Crm\Activity\ActivityTime::format($opportunity->follow_up_at) : '') }}">follow_up_at?->timezone(config('crm.timezone', 'Asia/Tehran'))?->format('Y-m-d\TH:i')) }}">
+            <span class="hint" id="opportunity-follow-up-hint">تاریخ شمسی و ساعت ۲۴ ساعته به وقت تهران.</span>
             @error('follow_up_at')<span class="field-error">{{ $message }}</span>@enderror
         </div>
         @unless ($isCreate)

@@ -4,8 +4,9 @@
 @section('main-class', 'sales-main')
 
 @section('content')
+    @php($organization = app(\App\Crm\Administration\OrganizationSettings::class))
     @php
-        $formatMoney = fn ($amount) => number_format((float) $amount, 0);
+
         $formatDate = fn ($value) => $value ? \App\Crm\Activity\ActivityTime::format($value) : 'ثبت نشده';
         $statusLabels = ['open' => 'باز', 'won' => 'موفق', 'lost' => 'ناموفق'];
     @endphp
@@ -15,7 +16,7 @@
     </div>
     <section class="summary-grid opportunity-summary" aria-label="خلاصهٔ فرصت">
         <div class="summary-card"><dt>وضعیت</dt><dd><span class="badge">{{ $statusLabels[$opportunity->status] ?? $opportunity->status }}</span></dd></div>
-        <div class="summary-card"><dt>ارزش احتمالی</dt><dd><bdi>{{ $formatMoney($opportunity->value) }}</bdi> تومان</dd></div>
+        <div class="summary-card"><dt>ارزش احتمالی</dt><dd><bdi>{{ $organization->formatMoney($opportunity->value) }}</bdi> {{ $organization->currencyLabel() }}</dd></div>
         <div class="summary-card"><dt>احتمال موفقیت</dt><dd>{{ number_format((float) $opportunity->probability, 0) }}٪</dd></div>
         <div class="summary-card"><dt>کارشناس مسئول</dt><dd>{{ $opportunity->assignee?->name ?? 'بدون مسئول' }}</dd></div>
         <div class="summary-card"><dt>موعد پیگیری</dt><dd>{{ $formatDate($opportunity->follow_up_at) }}</dd></div>

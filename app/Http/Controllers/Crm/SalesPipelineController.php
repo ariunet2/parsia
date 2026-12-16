@@ -365,9 +365,10 @@ class SalesPipelineController
             'sales_stage_id' => [$creating ? 'required' : 'sometimes', 'integer', 'exists:sales_stages,id'],
             'products' => [$creating ? 'required' : 'sometimes', 'array', 'min:1', 'max:100'],
             'products.*' => ['required', 'string', 'max:255'],
-            'value' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:9999999999999999.99'],
+            'value' => ['sometimes', 'nullable', 'regex:/^\d{1,17}(?:\.\d{1,2})?$/D'],
+            'value_currency' => ['sometimes', Rule::in(['toman', 'rial'])],
             'probability' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
-            'follow_up_at' => ['sometimes', 'nullable', 'date'],
+            'follow_up_at' => ['sometimes', 'nullable', 'string', 'max:32'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:10000'],
             'status' => [$creating ? 'sometimes' : 'sometimes', Rule::in($creating ? ['open'] : ['open', 'won', 'lost'])],
             'result' => ['sometimes', 'nullable', 'string', 'max:10000'],
@@ -385,11 +386,33 @@ class SalesPipelineController
             'products.min' => 'دست‌کم یک محصول وارد کنید.',
             'products.*.required' => 'نام محصول را وارد کنید.',
             'status.in' => 'وضعیت انتخاب‌شده معتبر نیست.',
-            'follow_up_at.date' => 'موعد پیگیری معتبر نیست.',
+            'value.regex' => 'مبلغ را با حداکثر دو رقم اعشار وارد کنید.',
             'loss_reason.required_if' => 'برای بستن فرصت به‌عنوان ازدست‌رفته، دلیل وارد کنید.',
         ]);
-        if (isset($data['follow_up_at']) && $data['follow_up_at'] !== null) {
-            $data['follow_up_at'] = CarbonImmutable::parse($data['follow_up_at'], ActivityTime::TIMEZONE)->utc();
+        if (isset($data['value'])) {
+            $amount = \Brick\Math\BigDecimal::of((string) $data['value']);
+            if (($data['value_currency'] ?? 'toman') === 'rial') {
+                $amount = $amount->withPointMovedLeft(1);
+            }
+            if ($amount->stripTrailingZeros()->getScale() > 2 || $amount->isGreaterThan('9999999999999999.99')) {
+                throw ValidationException::withMessages(['value' => 'مبلغ خارج از محدوده یا دقت قابل ثبت است.']);
+            }
+            $data['value'] = (string) $amount;
+        }
+        unset($data['value_currency']);
+
+        if (isset($data['follow_up_at'])) {
+            $input = $data['follow_up_at'];
+            if (str_contains($input, '/')) {
+                [$date, $time] = array_pad(explode(' ', $input, 2), 2, '');
+                $due = ActivityTime::parse($date, $time);
+            } else {
+                $due = validator(['date' => $input], ['date' => 'date'])->passes()
+                    ? CarbonImmutable::parse($input, ActivityTime::TIMEZONE)->utc()
+                    : null;
+            }
+            $data['follow_up_at'] = $due
+                ?? throw ValidationException::withMessages(['follow_up_at' => 'تاریخ و ساعت پیگیری معتبر نیست.']);
         }
         if (($data['status'] ?? null) === 'lost' && trim((string) ($data['loss_reason'] ?? '')) === '') {
             throw ValidationException::withMessages(['loss_reason' => 'برای بستن فرصت به‌عنوان ازدست‌رفته، دلیل وارد کنید.']);

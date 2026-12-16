@@ -4,6 +4,7 @@ return [
     'crm.access' => 'ورود به بخش مدیریت ارتباط با مشتری',
     'crm.customers.assign' => 'تعیین کارشناس مسئول مشتری',
     'crm.customers.create' => 'ثبت مشتری جدید',
+    'crm.customers.catalog.manage' => 'مدیریت دسته‌بندی‌ها و فیلدهای مشتری',
     'crm.customers.fields.contact.view' => 'مشاهدهٔ اطلاعات تماس مشتریان',
     'crm.customers.update.all' => 'ویرایش اطلاعات همهٔ مشتریان',
     'crm.customers.update.assigned' => 'ویرایش اطلاعات مشتریان واگذارشده به کاربر',

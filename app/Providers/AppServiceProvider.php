@@ -8,6 +8,8 @@ use App\Models\Customer;
 use App\Models\CustomerAccountingId;
 use App\Models\CustomerFollowUp;
 use App\Models\CustomerInteraction;
+use App\Models\CustomerNote;
+use App\Models\CustomerProfileOption;
 use App\Models\Role;
 use App\Models\SalesOpportunity;
 use App\Models\SalesPipeline;
@@ -30,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(\App\Crm\Administration\OrganizationSettings::class);
     }
 
     /**
@@ -51,6 +53,8 @@ class AppServiceProvider extends ServiceProvider
             User::class,
             Role::class,
             CustomerInteraction::class,
+            CustomerNote::class,
+            CustomerProfileOption::class,
             CustomerFollowUp::class,
             SalesPipeline::class,
             SalesStage::class,

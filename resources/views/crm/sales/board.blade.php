@@ -4,6 +4,7 @@
 @section('main-class', 'sales-main')
 
 @section('content')
+    @php($organization = app(\App\Crm\Administration\OrganizationSettings::class))
     @php
         $formatMoney = fn ($amount) => number_format((float) $amount, 0);
         $formatDate = fn ($value) => $value ? \App\Crm\Activity\ActivityTime::format($value) : 'بدون موعد';
@@ -62,9 +63,9 @@
 
         <section class="summary-grid sales-metrics" aria-label="شاخص‌های فروش">
             <div class="summary-card"><dt>فرصت‌های باز</dt><dd>{{ $formatMoney($metrics['open_count']) }}</dd></div>
-            <div class="summary-card"><dt>ارزش فرصت‌های باز</dt><dd><bdi>{{ $formatMoney($metrics['open_value']) }}</bdi><span class="metric-unit">تومان</span></dd></div>
-            <div class="summary-card"><dt>پیش‌بینی وزنی فروش</dt><dd><bdi>{{ $formatMoney($metrics['weighted_forecast']) }}</bdi><span class="metric-unit">تومان</span></dd></div>
-            <div class="summary-card"><dt>فروش موفق</dt><dd><bdi>{{ $formatMoney($metrics['won_value']) }}</bdi><span class="metric-unit">تومان</span></dd></div>
+            <div class="summary-card"><dt>ارزش فرصت‌های باز</dt><dd><bdi>{{ $organization->formatMoney($metrics['open_value']) }}</bdi><span class="metric-unit">{{ $organization->currencyLabel() }}</span></dd></div>
+            <div class="summary-card"><dt>پیش‌بینی وزنی فروش</dt><dd><bdi>{{ $organization->formatMoney($metrics['weighted_forecast']) }}</bdi><span class="metric-unit">{{ $organization->currencyLabel() }}</span></dd></div>
+            <div class="summary-card"><dt>فروش موفق</dt><dd><bdi>{{ $organization->formatMoney($metrics['won_value']) }}</bdi><span class="metric-unit">{{ $organization->currencyLabel() }}</span></dd></div>
             <div class="summary-card"><dt>پیگیری‌های عقب‌افتاده</dt><dd>{{ $formatMoney($metrics['overdue_count']) }}</dd></div>
         </section>
 
@@ -157,7 +158,7 @@
                                 <a class="opportunity-card__title" href="{{ route('crm.opportunities.show', $opportunity) }}">{{ $opportunity->customer->display_name }}</a>
                                 <p class="opportunity-card__products">{{ implode('، ', $opportunity->products ?? []) ?: 'محصول ثبت نشده' }}</p>
                                 <dl class="opportunity-card__facts">
-                                    <div><dt>ارزش</dt><dd><bdi>{{ $formatMoney($opportunity->value) }}</bdi> تومان</dd></div>
+                                    <div><dt>ارزش</dt><dd><bdi>{{ $organization->formatMoney($opportunity->value) }}</bdi> {{ $organization->currencyLabel() }}</dd></div>
                                     <div><dt>احتمال موفقیت</dt><dd>{{ $opportunity->probability }}٪</dd></div>
                                     <div><dt>کارشناس</dt><dd>{{ $opportunity->assignee?->name ?? 'بدون مسئول' }}</dd></div>
                                     <div><dt>پیگیری</dt><dd>{{ $formatDate($opportunity->follow_up_at) }}</dd></div>

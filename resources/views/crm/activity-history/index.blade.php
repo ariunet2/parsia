@@ -8,29 +8,7 @@
 @endsection
 
 @section('content')
-    @php
-        $eventLabels = [
-            'model.created' => 'ایجاد',
-            'model.updated' => 'ویرایش',
-            'model.deleted' => 'حذف',
-            'session.login' => 'ورود',
-            'session.logout' => 'خروج',
-        ];
-        $entityLabels = [
-            'session' => 'نشست',
-            'User' => 'کاربر',
-            'Role' => 'نقش',
-            'Customer' => 'مشتری',
-            'CustomerInteraction' => 'ارتباط با مشتری',
-            'CustomerFollowUp' => 'پیگیری',
-            'SalesPipeline' => 'مسیر فروش',
-            'SalesStage' => 'مرحله فروش',
-            'SalesOpportunity' => 'فرصت فروش',
-            'SavedReport' => 'گزارش ذخیره‌شده',
-            'AccountingSource' => 'منبع حسابداری',
-            'AccountingSyncRun' => 'همگام‌سازی حسابداری',
-        ];
-    @endphp
+
 
     <div class="activity-history">
         <header class="activity-history__heading">
@@ -44,6 +22,7 @@
         </header>
 
         <section class="activity-history__panel" aria-labelledby="activity-history-title">
+            <x-search :action="route('crm.activity-history.index')" id="activity-search" label="جست‌وجوی فعالیت‌ها" :value="$search" placeholder="نام کاربر، فعالیت یا نوع رکورد" :clear-url="route('crm.activity-history.index')" />
             @if ($activityLogs->isNotEmpty())
                 <div class="activity-history__summary">
                     <span>فعالیت‌های ثبت‌شده</span>
@@ -93,7 +72,7 @@
                     <span class="activity-history__icon" aria-hidden="true">
                         <svg><use href="{{ url('crm-icons.svg') }}#tasks"></use></svg>
                     </span>
-                    <p>{{ $activityLogs->total() ? 'این صفحه فعالیتی ندارد.' : 'هنوز فعالیتی ثبت نشده است.' }}</p>
+                    <p>{{ $activityLogs->total() ? 'این صفحه فعالیتی ندارد.' : ($search !== '' ? 'فعالیتی مطابق جست‌وجو پیدا نشد.' : 'هنوز فعالیتی ثبت نشده است.') }}</p>
                     @if ($activityLogs->total())
                         <a href="{{ $activityLogs->url(1) }}">بازگشت به صفحهٔ اول</a>
                     @endif

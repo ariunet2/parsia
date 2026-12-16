@@ -6,6 +6,7 @@ use App\Http\Resources\Crm\CustomerResource;
 use App\Models\Customer;
 use App\Models\CustomerFollowUp;
 use App\Models\CustomerInteraction;
+use App\Models\CustomerProfileOption;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -51,6 +52,8 @@ class CustomerController
         return view('crm.customer', [
             'customer' => $customer,
             'activity' => $activity,
+            'profileOptions' => CustomerProfileOption::orderBy('name')->get()->groupBy('kind'),
+            'notes' => $customer->notes()->with('author:id,name')->latest('id')->simplePaginate(10, ['*'], 'notes_page'),
         ]);
     }
 

@@ -4,7 +4,8 @@
 @section('main-class', 'sales-main')
 
 @section('content')
-    @php($formatMoney = fn ($amount) => number_format((float) $amount, 0))
+    @php($organization = app(\App\Crm\Administration\OrganizationSettings::class))
+
     <div class="page-heading sales-heading">
         <div><p class="eyebrow">فروش</p><h1>فهرست فرصت‌ها</h1><p class="muted">فرصت‌ها را بر اساس وضعیت بررسی و پیگیری کنید.</p></div>
         <div class="sales-heading__actions"><a class="button-link button-link--secondary" href="{{ route('crm.pipeline.index') }}">رفتن به برد فروش</a><a class="button-link" href="{{ route('crm.pipeline.index', ['new' => 1]) }}#new-opportunity">ثبت فرصت</a></div>
@@ -23,7 +24,7 @@
             <div class="opportunity-table-scroll" tabindex="0" aria-label="فهرست قابل پیمایش فرصت‌های فروش">
                 <table class="opportunity-table"><thead><tr><th scope="col">مشتری</th><th scope="col">مرحله</th><th scope="col">وضعیت</th><th scope="col">ارزش</th><th scope="col">کارشناس</th><th scope="col">موعد پیگیری</th><th scope="col"><span class="sr-only">مشاهده</span></th></tr></thead>
                     <tbody>@foreach ($opportunities as $opportunity)
-                        <tr><th scope="row"><a href="{{ route('crm.opportunities.show', $opportunity) }}">{{ $opportunity->customer->display_name }}</a></th><td>{{ $opportunity->stage->name }}</td><td><span class="badge {{ $opportunity->status === 'open' ? '' : 'badge--completed' }}">{{ ['open' => 'باز', 'won' => 'موفق', 'lost' => 'ناموفق'][$opportunity->status] ?? $opportunity->status }}</span></td><td><bdi>{{ $formatMoney($opportunity->value) }}</bdi> تومان</td><td>{{ $opportunity->assignee?->name ?? 'بدون مسئول' }}</td><td>{{ $opportunity->follow_up_at ? \App\Crm\Activity\ActivityTime::format($opportunity->follow_up_at) : 'بدون موعد' }}</td><td><a href="{{ route('crm.opportunities.show', $opportunity) }}">جزئیات</a></td></tr>
+                        <tr><th scope="row"><a href="{{ route('crm.opportunities.show', $opportunity) }}">{{ $opportunity->customer->display_name }}</a></th><td>{{ $opportunity->stage->name }}</td><td><span class="badge {{ $opportunity->status === 'open' ? '' : 'badge--completed' }}">{{ ['open' => 'باز', 'won' => 'موفق', 'lost' => 'ناموفق'][$opportunity->status] ?? $opportunity->status }}</span></td><td><bdi>{{ $organization->formatMoney($opportunity->value) }}</bdi> {{ $organization->currencyLabel() }}</td><td>{{ $opportunity->assignee?->name ?? 'بدون مسئول' }}</td><td>{{ $opportunity->follow_up_at ? \App\Crm\Activity\ActivityTime::format($opportunity->follow_up_at) : 'بدون موعد' }}</td><td><a href="{{ route('crm.opportunities.show', $opportunity) }}">جزئیات</a></td></tr>
                     @endforeach</tbody>
                 </table>
             </div>

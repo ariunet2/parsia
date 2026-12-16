@@ -5,7 +5,11 @@ use App\Http\Controllers\Crm\ActivityReportController;
 use App\Http\Controllers\Crm\ApiAdministrationController;
 use App\Http\Controllers\Crm\CustomerActivityController;
 use App\Http\Controllers\Crm\CustomerController;
+use App\Http\Controllers\Crm\CustomerCatalogController;
+use App\Http\Controllers\Crm\CustomerProfileController;
 use App\Http\Controllers\Crm\FollowUpNotificationController;
+use App\Http\Controllers\Crm\OrganizationSettingsController;
+use App\Http\Controllers\Crm\PasswordController;
 use App\Http\Controllers\Crm\SalesPipelineController;
 use App\Http\Controllers\Crm\SavedReportController;
 use App\Http\Controllers\Crm\SessionController;
@@ -21,14 +25,19 @@ Route::get('/', function () {
 });
 
 Route::prefix('crm')->group(function () {
+    Route::get('/brand/logo', [OrganizationSettingsController::class, 'logo'])->name('crm.brand.logo');
     Route::middleware('guest')->group(function () {
         Route::view('/login', 'crm.login')->name('login');
         Route::post('/login', [SessionController::class, 'store'])->name('crm.login.store');
     });
 
     Route::middleware(['auth', RestrictCrmDemo::class])->name('crm.')->group(function () {
+        Route::get('/account/password', [PasswordController::class, 'edit'])->name('password.edit');
+        Route::patch('/account/password', [PasswordController::class, 'update'])->name('password.update');
         Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
         Route::prefix('administration')->name('admin.')->middleware(RequireCrmExecutive::class)->group(function () {
+            Route::get('/settings', [OrganizationSettingsController::class, 'index'])->name('settings.index');
+            Route::patch('/settings', [OrganizationSettingsController::class, 'update'])->name('settings.update');
             Route::get('/api', [ApiAdministrationController::class, 'index'])->name('api.index');
             Route::patch('/api', [ApiAdministrationController::class, 'update'])->name('api.update');
             Route::patch('/api/almas', [ApiAdministrationController::class, 'updateAlmas'])->name('api.almas.update');
@@ -65,7 +74,15 @@ Route::prefix('crm')->group(function () {
         Route::get('/', [CustomerController::class, 'index'])->name('customers.index');
         Route::get('/interactions', [CustomerActivityController::class, 'interactions'])->name('interactions.index');
         Route::get('/follow-ups', [CustomerActivityController::class, 'followUps'])->name('follow-ups.index');
+        Route::get('/customers/create', [CustomerProfileController::class, 'create'])->name('customers.create');
+        Route::post('/customers', [CustomerProfileController::class, 'store'])->name('customers.store');
+        Route::get('/customers/catalog', [CustomerCatalogController::class, 'index'])->name('customers.catalog.index');
+        Route::post('/customers/catalog', [CustomerCatalogController::class, 'store'])->name('customers.catalog.store');
+        Route::patch('/customers/catalog/{option}', [CustomerCatalogController::class, 'update'])->name('customers.catalog.update');
         Route::get('/customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
+        Route::get('/customers/{customer}/edit', [CustomerProfileController::class, 'edit'])->name('customers.edit');
+        Route::patch('/customers/{customer}', [CustomerProfileController::class, 'update'])->name('customers.update');
+        Route::post('/customers/{customer}/notes', [CustomerProfileController::class, 'storeNote'])->name('customers.notes.store');
         Route::post('/customers/{customer}/interactions', [CustomerActivityController::class, 'storeInteraction'])->name('customers.interactions.store');
         Route::post('/customers/{customer}/follow-ups', [CustomerActivityController::class, 'storeFollowUp'])->name('customers.follow-ups.store');
         Route::patch('/customers/{customer}/follow-ups/{followUp}/complete', [CustomerActivityController::class, 'completeFollowUp'])->name('customers.follow-ups.complete');

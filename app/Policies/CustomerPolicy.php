@@ -36,6 +36,11 @@ class CustomerPolicy
         return $user->hasPermission('crm.access') && $user->hasPermission('crm.customers.assign');
     }
 
+    public function manageCatalog(User $user): bool
+    {
+        return $user->hasPermission('crm.access') && $user->hasPermission('crm.customers.catalog.manage');
+    }
+
     public function viewContact(User $user, Customer $customer): bool
     {
         return $this->view($user, $customer) && $user->hasPermission('crm.customers.fields.contact.view');
