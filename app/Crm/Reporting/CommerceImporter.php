@@ -29,6 +29,29 @@ final class CommerceImporter
         return $this->import(false, $sourceId, $document);
     }
 
+    /**
+     * ماندهٔ حساب مشتری را برای یک منبع حسابداری ذخیره می‌کند. مقدار مثبت بدهکاری مشتری است.
+     * هر بار دریافت تازه، مقدار و زمان مشاهدهٔ قبلی همان جفت منبع و مشتری را جایگزین می‌کند.
+     *
+     * @param string|CarbonImmutable $observedAt
+     */
+    public function importCustomerBalance(int $sourceId, int $customerId, float|int|string $amount, $observedAt): void
+    {
+        if (! is_numeric($amount) || ! is_finite((float) $amount) || abs((float) $amount) > 999999999999999.99) {
+            throw new InvalidArgumentException('مقدار ماندهٔ حساب معتبر نیست.');
+        }
+        $moment = CarbonImmutable::parse($observedAt)->utc();
+
+        DB::table('customer_account_balances')->upsert([
+            'accounting_source_id' => $sourceId,
+            'customer_id' => $customerId,
+            'balance_amount' => (string) round((float) $amount, 2),
+            'observed_at' => $moment->format('Y-m-d H:i:s'),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ], ['accounting_source_id', 'customer_id'], ['balance_amount', 'observed_at', 'updated_at']);
+    }
+
     /** @param array<string, mixed> $document */
     private function import(bool $sales, int $sourceId, array $document): int
     {

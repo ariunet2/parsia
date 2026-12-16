@@ -1,0 +1,191 @@
+{
+    "products": [
+        {
+            "code": "101",
+            "name": "کابل برق 2.5 میلی‌متر",
+            "group_code": "کابل",
+            "group_name": "گروه کابل و سیم",
+            "unit": "حلقه",
+            "weight_kg": 8
+        },
+        {
+            "code": "102",
+            "name": "کلید مینیاتوری 16 آمپر",
+            "group_code": "تجهیز",
+            "group_name": "گروه تجهیزات",
+            "unit": "عدد",
+            "weight_kg": 0.2
+        },
+        {
+            "code": "103",
+            "name": "لامپ LED 12 وات",
+            "group_code": "روشنایی",
+            "group_name": "گروه روشنایی",
+            "unit": "عدد",
+            "weight_kg": 0.1
+        }
+    ],
+    "suppliers": [
+        {
+            "code": "SUP-01",
+            "name": "تأمین‌کنندهٔ نمونهٔ شمال"
+        },
+        {
+            "code": "SUP-02",
+            "name": "تأمین‌کنندهٔ نمونهٔ مرکز"
+        }
+    ],
+    "sales": [
+        {
+            "external_id": "FS-1001",
+            "number": "1001",
+            "customer": "demo-001",
+            "agent": "agent1",
+            "invoiced_at": "2026-11-02 09:30:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "101",
+                    "quantity": 10,
+                    "unit_price": 950000,
+                    "discount_amount": 500000,
+                    "net_amount": 9000000,
+                    "cost_amount": 6500000
+                },
+                {
+                    "line_no": 2,
+                    "product": "103",
+                    "quantity": 40,
+                    "unit_price": 150000,
+                    "discount_amount": 0,
+                    "net_amount": 6000000,
+                    "cost_amount": 3600000
+                }
+            ]
+        },
+        {
+            "external_id": "FS-1002",
+            "number": "1002",
+            "customer": "demo-002",
+            "agent": "agent2",
+            "invoiced_at": "2026-12-04 11:00:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "102",
+                    "quantity": 25,
+                    "unit_price": 700000,
+                    "discount_amount": 250000,
+                    "net_amount": 17250000,
+                    "cost_amount": 12500000
+                }
+            ]
+        },
+        {
+            "external_id": "FS-1003",
+            "number": "1003",
+            "customer": "demo-001",
+            "agent": "agent1",
+            "invoiced_at": "2026-12-08 15:20:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "101",
+                    "quantity": 6,
+                    "unit_price": 1000000,
+                    "discount_amount": 0,
+                    "net_amount": 6000000,
+                    "cost_amount": 4200000
+                }
+            ]
+        },
+        {
+            "external_id": "FR-1001",
+            "number": "R-21",
+            "customer": "demo-002",
+            "agent": "agent2",
+            "invoiced_at": "2026-12-10 10:00:00",
+            "document_type": "return",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "102",
+                    "quantity": -2,
+                    "unit_price": 700000,
+                    "discount_amount": 0,
+                    "net_amount": -1400000
+                }
+            ]
+        }
+    ],
+    "purchases": [
+        {
+            "external_id": "FP-2001",
+            "number": "2001",
+            "supplier": "SUP-01",
+            "invoiced_at": "2026-10-20 08:00:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "101",
+                    "quantity": 80,
+                    "unit_price": 620000,
+                    "discount_amount": 0,
+                    "net_amount": 49600000
+                },
+                {
+                    "line_no": 2,
+                    "product": "103",
+                    "quantity": 200,
+                    "unit_price": 85000,
+                    "discount_amount": 500000,
+                    "net_amount": 16500000
+                }
+            ]
+        },
+        {
+            "external_id": "FP-2002",
+            "number": "2002",
+            "supplier": "SUP-02",
+            "invoiced_at": "2026-11-15 09:00:00",
+            "document_type": "invoice",
+            "status": "final",
+            "lines": [
+                {
+                    "line_no": 1,
+                    "product": "102",
+                    "quantity": 100,
+                    "unit_price": 480000,
+                    "discount_amount": 0,
+                    "net_amount": 48000000
+                }
+            ]
+        }
+    ],
+    "balances": [
+        {
+            "customer": "demo-001",
+            "amount": 4500000,
+            "observed_at": "2026-12-15 00:00:00"
+        },
+        {
+            "customer": "demo-002",
+            "amount": -1000000,
+            "observed_at": "2026-12-15 00:00:00"
+        },
+        {
+            "customer": "demo-003",
+            "amount": 0,
+            "observed_at": "2026-12-15 00:00:00"
+        }
+    ]
+}

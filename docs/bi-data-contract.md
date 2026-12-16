@@ -10,6 +10,7 @@
 | `purchase_invoices` و `purchase_invoice_lines` | فاکتور و برگشت خرید برای یک تأمین‌کننده. |
 | `suppliers` | تأمین‌کننده با کد یکتا در محدودهٔ منبع حسابداری. |
 | `products.weight_kg` | وزن واحد کالا به کیلوگرم برای گزارش فروش وزنی. مقدار خالی یعنی نامعلوم. |
+| `customer_account_balances` | آخرین ماندهٔ حساب مشاهده‌شدهٔ هر مشتری در هر منبع حسابداری. مقدار مثبت بدهکاری مشتری و مقدار منفی اعتبار اوست. هر دریافت تازه مقدار و زمان `observed_at` قبلی را جایگزین می‌کند. |
 
 ## قواعد
 
@@ -23,7 +24,19 @@
 
 ## نوشتن داده
 
-همگام‌سازی حسابداری فقط از `App\Crm\Reporting\CommerceImporter` استفاده کند: `importSales()` و `importPurchase()`. ورودی و اعتبارسنجی علامت‌ها در همان کلاس است.
+همگام‌سازی حسابداری فقط از `App\Crm\Reporting\CommerceImporter` استفاده کند: `importSales()`، `importPurchase()` و `importCustomerBalance()`. ورودی و اعتبارسنجی علامت‌ها در همان کلاس است.
+
+## منبع دادهٔ فایل‌محور نمونه
+
+تا پیش از برقراری اتصال واقعی الماس، ورود دادهٔ تجاری برای توسعه و آزمون از `App\Crm\Reporting\ImportCommerce` با feed فایل‌محور `JsonCommerceFeed` انجام می‌شود. فایل باید پنج بخش `products`، `suppliers`، `sales`، `purchases` و `balances` داشته باشد:
+
+- `products`: `code`، `name`، `group_code`، `group_name`، `unit` و `weight_kg` (اختیاری).
+- `suppliers`: `code` و `name`.
+- هر سند فروش: `external_id`، `number`، `customer` (شناسهٔ بیرونی مشتری ثبت‌شده در `customer_accounting_ids`)، `agent` (نام کاربری کارشناس، اختیاری)، `invoiced_at`، `document_type`، `status` و `lines` با `product` (کد کالا)، `quantity`، `unit_price`، `discount_amount`، `net_amount` و `cost_amount` (اختیاری، فقط فروش).
+- هر سند خرید: مانند فروش با `supplier` (کد تأمین‌کننده) به‌جای `customer` و بدون `cost_amount`.
+- هر ماندهٔ حساب: `customer`، `amount` و `observed_at`.
+
+نمونهٔ آماده در `resources/fixtures/crm/commerce.json` است و با دستور `php artisan crm:demo-commerce` در محیط local یا testing وارد می‌شود. دادهٔ نمونه از همان منبع `crm-demo-file` فیکسچر مشتریان (`crm:demo`) استفاده می‌کند و شناسه‌های بیرونی مشتریان باید با همان فیکسچر هم‌خوان باشند؛ به همین دلیل دستور `crm:demo` باید پیش از آن اجرا شده باشد.
 
 ## ستون‌های تقویم
 

@@ -91,4 +91,21 @@ class CrmCommerceDataTest extends TestCase
         $this->assertSame($id, (int) DB::table('purchase_invoices')->value('id'));
         $this->assertSame(1, DB::table('purchase_invoice_lines')->where('purchase_invoice_id', $id)->count());
     }
+
+    public function test_customer_balance_is_upserted_per_source_and_customer(): void
+    {
+        $source = AccountingSource::create(['key' => 'almas', 'name' => 'Almas']);
+        $customer = Customer::create(['display_name' => 'مشتری']);
+        $importer = new CommerceImporter;
+
+        $importer->importCustomerBalance($source->id, $customer->id, 120000, '2026-12-01 00:00:00');
+        $importer->importCustomerBalance($source->id, $customer->id, -45000, '2026-12-10 00:00:00');
+
+        $this->assertSame(1, DB::table('customer_account_balances')->count());
+        $this->assertEquals(-45000, DB::table('customer_account_balances')->value('balance_amount'));
+        $this->assertSame('2026-12-10 00:00:00', substr((string) DB::table('customer_account_balances')->value('observed_at'), 0, 19));
+
+        $this->expectException(InvalidArgumentException::class);
+        $importer->importCustomerBalance($source->id, $customer->id, NAN, '2026-12-11 00:00:00');
+    }
 }
