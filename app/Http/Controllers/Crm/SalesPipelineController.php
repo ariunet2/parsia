@@ -394,7 +394,9 @@ class SalesPipelineController
             if (($data['value_currency'] ?? 'toman') === 'rial') {
                 $amount = $amount->withPointMovedLeft(1);
             }
-            if ($amount->stripTrailingZeros()->getScale() > 2 || $amount->isGreaterThan('9999999999999999.99')) {
+            $plain = (string) $amount;
+            $decimals = str_contains($plain, '.') ? strlen(rtrim(explode('.', $plain, 2)[1], '0')) : 0;
+            if ($decimals > 2 || $amount->isGreaterThan('9999999999999999.99')) {
                 throw ValidationException::withMessages(['value' => 'مبلغ خارج از محدوده یا دقت قابل ثبت است.']);
             }
             $data['value'] = (string) $amount;

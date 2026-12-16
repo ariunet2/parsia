@@ -87,7 +87,7 @@
         </fieldset>
         <div class="field">
             <label for="opportunity-follow-up">موعد پیگیری</label>
-            <input id="opportunity-follow-up" name="follow_up_at" type="text" dir="ltr" maxlength="16" placeholder="۱۴۰۵/۰۹/۲۴ ۱۴:۳۰" aria-describedby="opportunity-follow-up-hint" value="{{ old('follow_up_at', $opportunity?->follow_up_at ? \App\Crm\Activity\ActivityTime::format($opportunity->follow_up_at) : '') }}">follow_up_at?->timezone(config('crm.timezone', 'Asia/Tehran'))?->format('Y-m-d\TH:i')) }}">
+            <input id="opportunity-follow-up" name="follow_up_at" type="text" dir="ltr" maxlength="16" placeholder="۱۴۰۵/۰۹/۲۴ ۱۴:۳۰" aria-describedby="opportunity-follow-up-hint" value="{{ old('follow_up_at', $opportunity?->follow_up_at ? \App\Crm\Activity\ActivityTime::format($opportunity->follow_up_at) : '') }}">
             <span class="hint" id="opportunity-follow-up-hint">تاریخ شمسی و ساعت ۲۴ ساعته به وقت تهران.</span>
             @error('follow_up_at')<span class="field-error">{{ $message }}</span>@enderror
         </div>

@@ -34,7 +34,9 @@ final class OrganizationSettings
             $amount = $amount->withPointMovedRight(1);
         }
 
-        return (string) $amount->stripTrailingZeros();
+        $value = (string) $amount;
+
+        return str_contains($value, '.') ? rtrim(rtrim($value, '0'), '.') : $value;
     }
 
     public function formatMoney(int|float|string|null $tomans): string

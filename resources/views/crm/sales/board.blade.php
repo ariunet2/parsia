@@ -4,8 +4,8 @@
 @section('main-class', 'sales-main')
 
 @section('content')
-    @php($organization = app(\App\Crm\Administration\OrganizationSettings::class))
     @php
+        $organization = app(\App\Crm\Administration\OrganizationSettings::class);
         $formatMoney = fn ($amount) => number_format((float) $amount, 0);
         $formatDate = fn ($value) => $value ? \App\Crm\Activity\ActivityTime::format($value) : 'بدون موعد';
         $formatDuration = function ($seconds) {

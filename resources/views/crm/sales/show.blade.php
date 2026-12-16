@@ -4,9 +4,8 @@
 @section('main-class', 'sales-main')
 
 @section('content')
-    @php($organization = app(\App\Crm\Administration\OrganizationSettings::class))
     @php
-
+        $organization = app(\App\Crm\Administration\OrganizationSettings::class);
         $formatDate = fn ($value) => $value ? \App\Crm\Activity\ActivityTime::format($value) : 'ثبت نشده';
         $statusLabels = ['open' => 'باز', 'won' => 'موفق', 'lost' => 'ناموفق'];
     @endphp
