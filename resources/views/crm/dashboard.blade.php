@@ -10,6 +10,50 @@
         </div>
     </div>
 
+    @if ($biSummary !== null)
+        @php
+            $organization = app(\App\Crm\Administration\OrganizationSettings::class);
+            $formatMoney = fn ($amount) => $organization->formatMoney($amount);
+            $changePercent = $biSummary['changes']['net_sales']['percent'];
+        @endphp
+        <section aria-labelledby="dashboard-bi-title">
+            <h2 id="dashboard-bi-title">فروش و مشتریان</h2>
+            <dl class="summary-grid">
+                <div class="summary-card">
+                    <dt>فروش خالص سال جاری</dt>
+                    <dd><bdi>{{ $formatMoney($biSummary['totals']['net_sales']) }}</bdi> <span class="metric-unit">{{ $organization->currencyLabel() }}</span></dd>
+                    @if ($changePercent !== null)
+                        <span class="muted">({{ $changePercent > 0 ? '+' : '' }}{{ $changePercent }}٪ نسبت به دورهٔ قبل)</span>
+                    @endif
+                </div>
+                <div class="summary-card">
+                    <dt>شمار فاکتور</dt>
+                    <dd>{{ $biSummary['totals']['invoice_count'] }}</dd>
+                </div>
+                @if (isset($biSummary['totals']['gross_profit']))
+                    <div class="summary-card">
+                        <dt>سود ناخالص</dt>
+                        <dd><bdi>{{ $formatMoney($biSummary['totals']['gross_profit']) }}</bdi> <span class="metric-unit">{{ $organization->currencyLabel() }}</span></dd>
+                    </div>
+                @endif
+                <div class="summary-card">
+                    <dt>مشتریان فعال (۹۰ روز)</dt>
+                    <dd>{{ $biSummary['customers']['active_last_90_days'] }}</dd>
+                </div>
+                <div class="summary-card">
+                    <dt>مشتریان غیرفعال</dt>
+                    <dd>{{ $biSummary['customers']['inactive'] }}</dd>
+                </div>
+                @if ($biSummary['alerts']['open'] > 0)
+                    <div class="summary-card">
+                        <dt>هشدارهای باز</dt>
+                        <dd>{{ $biSummary['alerts']['open'] }} <span class="muted">({{ $biSummary['alerts']['critical'] }} فوری)</span></dd>
+                    </div>
+                @endif
+            </dl>
+        </section>
+    @endif
+
     @if ($canViewActivity)
         <section aria-labelledby="dashboard-activity-title">
             <h2 id="dashboard-activity-title">فعالیت‌های پیگیری</h2>

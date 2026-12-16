@@ -20,6 +20,17 @@ class ActivityReportController
         $canViewActivity = Gate::allows('viewAny', [CustomerFollowUp::class]);
         $metrics = [];
         $followUpPreviews = [];
+        $biSummary = null;
+        if ($request->user()->hasPermission('crm.reports.view')) {
+            $biDashboard = (new \App\Crm\Reporting\BiDashboard($request->user()))
+                ->build(\App\Crm\Reporting\ReportFilter::fromArray($request->all()));
+            $biSummary = [
+                'totals' => $biDashboard['totals'],
+                'changes' => $biDashboard['changes'],
+                'customers' => $biDashboard['customers'],
+                'alerts' => $biDashboard['alerts'],
+            ];
+        }
 
         if ($canViewActivity) {
             $now = Carbon::now('UTC');
@@ -46,7 +57,7 @@ class ActivityReportController
             }
         }
 
-        return view('crm.dashboard', compact('canViewActivity', 'metrics', 'followUpPreviews'));
+        return view('crm.dashboard', compact('canViewActivity', 'metrics', 'followUpPreviews', 'biSummary'));
     }
 
     public function performance(Request $request): View

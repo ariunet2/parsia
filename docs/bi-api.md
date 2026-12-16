@@ -60,3 +60,8 @@ GET /crm/bi/reports/sales?view=breakdown&dimension=product_group&from=2026-12-01
 - `POST /crm/bi/campaigns` (نام مسیر: `crm.bi.campaigns.store`) — نیازمند مجوزهای `crm.reports.view` و `crm.activity.assign`. مدیر عنوان کمپین، `customer_ids` انتخابی از گزارش مشتریان بدون خرید، `due_on` (تاریخ تماس)، `measure_days` (پنجرهٔ سنجش، ۷ تا ۳۶۵ روز، پیش‌فرض ۳۰) و `notes` را می‌فرستد. برای هر مشتری یک وظیفهٔ تماس تلفنی با اولویت «مهم» روی کارشناس واگذارشدهٔ او ساخته می‌شود.
 - `GET /crm/bi/campaigns` — فهرست کمپین‌ها با شمار هدف‌ها.
 - `GET /crm/bi/campaigns/{campaign}` — گزارش کمپین: برای هر هدف وضعیت تماس (`open`/`overdue`/`completed`)، زمان و متن نتیجه، شمار فاکتور و ارزش خرید مجدد در پنجرهٔ سنجش؛ خلاصهٔ `target_count`، `completed_calls`، `repurchase_customers` و `repurchase_net_sales`.
+
+## داشبورد BI و عملکرد کارشناسان
+
+- `GET /crm/bi/dashboard` (نام مسیر: `crm.bi.dashboard`) — شاخص‌های دوره (`totals`)، دورهٔ قبل (`previous_totals`) و تغییرها (`changes`)؛ روند ماهانهٔ دو سال شمسی در `monthly_trend.months` (شاخص‌های `current_net_sales` و `previous_net_sales`)؛ سهم گروه‌های کالا (`product_groups`) و منطقه‌ها (`regions`)؛ وضعیت مشتریان (`customers`: فعال ۹۰ روز، غیرفعال، بازگشتی) و شمار هشدارهای باز به درجهٔ اهمیت (`alerts`). داشبورد CRM (`/crm/dashboard`) نیز همین خلاصه را با مجوز `crm.reports.view` نشان می‌دهد.
+- `GET /crm/bi/agents?agent_ids[]=…` (نام مسیر: `crm.bi.agents`) — برای هر کارشناس: `net_sales`، `invoice_count`، `customer_count`، `new_customers` (نخستین خرید مشتری در دوره)، `call_count` و `overdue_count` (از رخدادهای فاز ۲) و در صورت تنظیم `sales_amount` در `crm.suggested_targets`، `sales_target` و `target_attainment_percent`. کارشناس بدون مجوز تخصیص فقط ردیف خودش را می‌بیند.

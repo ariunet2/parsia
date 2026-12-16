@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Crm;
 
+use App\Crm\Reporting\AgentPerformance;
+use App\Crm\Reporting\BiDashboard;
 use App\Crm\Reporting\CustomerReport;
 use App\Crm\Reporting\PurchaseReport;
 use App\Crm\Reporting\RfmReport;
@@ -164,6 +166,29 @@ class BiReportController
         };
 
         return response()->json(['view' => $view, 'range' => $this->range($filter)] + $payload);
+    }
+
+    public function dashboard(Request $request): JsonResponse
+    {
+        $user = $this->authorized();
+        $filter = ReportFilter::fromArray($request->all());
+
+        return response()->json((new BiDashboard($user))->build($filter));
+    }
+
+    public function agents(Request $request): JsonResponse
+    {
+        $user = $this->authorized();
+        $data = $this->validated($request, [
+            'agent_ids' => ['nullable', 'array'],
+            'agent_ids.*' => ['integer'],
+        ]);
+        $filter = ReportFilter::fromArray($request->all());
+
+        return response()->json([
+            'range' => $this->range($filter),
+            'agents' => (new AgentPerformance($user))->rows($filter, $data['agent_ids'] ?? []),
+        ]);
     }
 
     protected function authorized(): User

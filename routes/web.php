@@ -73,6 +73,8 @@ Route::prefix('crm')->group(function () {
         Route::get('/bi/reports/purchase', [BiReportController::class, 'purchase'])->name('bi.reports.purchase');
         Route::get('/bi/reports/customers', [BiReportController::class, 'customers'])->name('bi.reports.customers');
         Route::get('/bi/reports/rfm', [BiReportController::class, 'rfm'])->name('bi.reports.rfm');
+        Route::get('/bi/dashboard', [BiReportController::class, 'dashboard'])->name('bi.dashboard');
+        Route::get('/bi/agents', [BiReportController::class, 'agents'])->name('bi.agents');
         Route::get('/bi/alerts', [SalesAlertController::class, 'index'])->name('bi.alerts.index');
         Route::post('/bi/alerts/{alert}/convert', [SalesAlertController::class, 'convert'])->name('bi.alerts.convert');
         Route::patch('/bi/alerts/{alert}/dismiss', [SalesAlertController::class, 'dismiss'])->name('bi.alerts.dismiss');
