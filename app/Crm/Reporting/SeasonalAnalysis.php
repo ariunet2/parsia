@@ -3,11 +3,10 @@
 namespace App\Crm\Reporting;
 
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 /**
  * تحلیل مناسبتی و فصلی: سهم هر ماه شمسی و هر پنجرهٔ مناسبتی (یلدا، نوروز، رمضان)
- * از خرید هر مشتری در بازهٔ گزارش، با محدودهٔ دید کاربر.
+ * از خرید هر مشتری. کاربر NULL یعنی موتور سیستمی بدون محدودیت دید.
  */
 final class SeasonalAnalysis
 {
@@ -16,7 +15,7 @@ final class SeasonalAnalysis
     /** پنجرهٔ تحلیل فصلی مستقل از بازهٔ گزارش: ۲۴ ماه پایانی تا پایان بازه. */
     public const ANALYSIS_MONTHS = 24;
 
-    public function __construct(private readonly User $user) {}
+    public function __construct(private readonly ?User $user = null) {}
 
     /**
      * پرچم فصلی و سهم مناسبتی هر مشتری؛ سبد و فاصلهٔ خریدها در پنجرهٔ تحلیل.
@@ -26,14 +25,14 @@ final class SeasonalAnalysis
     {
         $analysisFilter = $filter->withRange($filter->to->subMonths(self::ANALYSIS_MONTHS), $filter->to);
 
-        $monthly = ReportAccess::salesLines($analysisFilter, $this->user)
+        $monthly = $this->salesLines($analysisFilter)
             ->selectRaw('c.id AS customer_id, MAX(c.display_name) AS display_name, i.jalali_month AS month,
                 COALESCE(SUM(l.net_amount), 0) AS net_sales, COALESCE(SUM(l.quantity), 0) AS quantity,
                 COUNT(DISTINCT i.id) AS invoice_count, COUNT(DISTINCT l.product_id) AS distinct_products')
             ->groupByRaw('c.id, i.jalali_month')
             ->get();
 
-        $dates = ReportAccess::salesLines($analysisFilter, $this->user)
+        $dates = $this->salesLines($analysisFilter)
             ->selectRaw('DISTINCT c.id AS customer_id, i.local_date')
             ->get();
 
@@ -92,6 +91,12 @@ final class SeasonalAnalysis
         return array_slice($result, 0, max(1, min(500, $limit)));
     }
 
+    /** کوئری ردیف‌های فروش با محدودیت کاربر یا بدون آن برای موتور سیستمی. */
+    private function salesLines(ReportFilter $filter): \Illuminate\Database\Query\Builder
+    {
+        return $this->user !== null ? ReportAccess::salesLines($filter, $this->user) : ReportAccess::salesLinesUnscoped($filter);
+    }
+
     /** پنجره‌های مناسبتی پیکربندی‌شده با ماه‌های شمسی مربوطه. @return list<array{key: string, name: string, months: list<int>}> */
     public function occasions(): array
     {
@@ -124,6 +129,7 @@ final class SeasonalAnalysis
         return [
             'key' => $occasion['key'],
             'name' => $occasion['name'],
+            'months' => $occasion['months'],
             'share' => round($amount / $total, 3),
         ];
     }

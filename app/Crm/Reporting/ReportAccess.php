@@ -48,6 +48,17 @@ final class ReportAccess
         return $filter->applyToSales(self::restrictCustomers($query, $user));
     }
 
+    /** ردیف‌های فروش بدون محدودیت کاربر؛ فقط برای موتورهای زمان‌بندی‌شدهٔ سیستمی. */
+    public static function salesLinesUnscoped(ReportFilter $filter): Builder
+    {
+        $query = DB::table('sales_invoice_lines as l')
+            ->join('sales_invoices as i', 'i.id', '=', 'l.sales_invoice_id')
+            ->join('customers as c', 'c.id', '=', 'i.customer_id')
+            ->join('products as p', 'p.id', '=', 'l.product_id');
+
+        return $filter->applyToSales($query);
+    }
+
     /** ردیف‌های خرید (l)، فاکتور خرید (pi)، کالا (p) و تأمین‌کننده (s)؛ فقط با مجوز دید بهای خرید. */
     public static function purchaseLines(ReportFilter $filter, User $user): Builder
     {

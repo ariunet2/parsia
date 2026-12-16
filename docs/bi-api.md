@@ -47,3 +47,10 @@ GET /crm/bi/reports/sales?view=breakdown&dimension=product_group&from=2026-12-01
 - `view=counts`: شمار مشتریان هر گروه.
 - `view=seasonal`: سهم هر ماه شمسی از خرید (`month_shares`)، ماه اوج (`peak_month`)، پرچم `is_seasonal` (سهم اوج ≥ آستانهٔ `crm.bi.seasonal_peak_share`، پیش‌فرض ۵۰٪)، سهم پنجره‌های مناسبتی در `occasions`، فاصلهٔ خریدها و تنوع سبد.
 - `view=occasions`: پنجره‌های مناسبتی پیکربندی‌شده در `crm.bi.occasions` (یلدا: آذر؛ نوروز: اسفند و فروردین؛ رمضان: پنجرهٔ تقریبی که هر سال باید با تقویم تنظیم شود).
+
+## هشدارهای فروش
+
+- `GET /crm/bi/alerts?status=open|dismissed|converted|all&severity&rule` (نام مسیر: `crm.bi.alerts.index`) — فهرست هشدارهای مشتریان قابل‌دیدن کاربر با `rule_key`، `severity` (info/important/critical)، `title`، `reason` (دلیل)، `supporting_data` (اطلاعات پشتیبان)، کارشناس مسئول و زمان تولید. تولید هشدارها با دستور زمان‌بندی‌شدهٔ `crm:generate-sales-alerts` (هر ساعت) انجام می‌شود.
+- قواعد و آستانه‌ها در سطر ۱ جدول `crm_bi_settings` (ستون `alert_rules` JSON) بازنویسی می‌شوند: `purchase_delay` (تأخیر در چرخهٔ معمول خرید)، `sales_drop` (افت خرید نسبت به دورهٔ مشابه)، `complementary_product` (پیشنهاد محصول مکمل) و `seasonal_opportunity` (فرصت مناسبتی). مقادیر پیش‌فرض در `App\Crm\Alerts\AlertRules` مستند شده‌اند.
+- `POST /crm/bi/alerts/{alert}/convert` با `target=follow_up` (وظیفهٔ تماس با اولویت متناسب با اهمیت) یا `target=opportunity` (فرصت فروش در مسیر «فروش مجدد» با یادداشت دلیل) و پارامترهای اختیاری `due_on`، `value` و `probability` — نیازمند مجوز `crm.activity.assign`.
+- `PATCH /crm/bi/alerts/{alert}/dismiss` — کنار گذاشتن هشدار با ثبت کاربر و زمان.

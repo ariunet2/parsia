@@ -15,6 +15,7 @@ use App\Http\Controllers\Crm\SalesPipelineController;
 use App\Http\Controllers\Crm\SavedReportController;
 use App\Http\Controllers\Crm\SessionController;
 use App\Http\Controllers\Crm\RoleAdministrationController;
+use App\Http\Controllers\Crm\SalesAlertController;
 use App\Http\Controllers\Crm\UserAdministrationController;
 use App\Http\Middleware\RequireCrmExecutive;
 use App\Http\Middleware\RequireCrmApiEnabled;
@@ -71,6 +72,9 @@ Route::prefix('crm')->group(function () {
         Route::get('/bi/reports/purchase', [BiReportController::class, 'purchase'])->name('bi.reports.purchase');
         Route::get('/bi/reports/customers', [BiReportController::class, 'customers'])->name('bi.reports.customers');
         Route::get('/bi/reports/rfm', [BiReportController::class, 'rfm'])->name('bi.reports.rfm');
+        Route::get('/bi/alerts', [SalesAlertController::class, 'index'])->name('bi.alerts.index');
+        Route::post('/bi/alerts/{alert}/convert', [SalesAlertController::class, 'convert'])->name('bi.alerts.convert');
+        Route::patch('/bi/alerts/{alert}/dismiss', [SalesAlertController::class, 'dismiss'])->name('bi.alerts.dismiss');
         Route::post('/bi/saved-reports', [SavedReportController::class, 'store'])->name('saved-reports.store');
         Route::get('/bi/saved-reports/{savedReport}/open', [SavedReportController::class, 'open'])->name('saved-reports.open');
         Route::delete('/bi/saved-reports/{savedReport}', [SavedReportController::class, 'destroy'])->name('saved-reports.destroy');

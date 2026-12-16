@@ -27,6 +27,13 @@ Artisan::command('almas:sync-inventory', function (): int {
     return self::FAILURE;
 })->purpose('Synchronize Almas warehouse 003 inventory');
 
+Artisan::command('crm:generate-sales-alerts', function (): int {
+    $result = app(\App\Crm\Alerts\SalesAlertEngine::class)->handle();
+    $this->info(sprintf('Created %d and updated %d sales alerts.', $result['created'], $result['updated']));
+
+    return self::SUCCESS;
+})->purpose('Generate sales alerts from BI rules');
+
 Artisan::command('almas:sync-commerce', function (): int {
     $result = app(AlmasCommerceSync::class)->handle();
     if ($result['success']) {
@@ -41,3 +48,4 @@ Artisan::command('almas:sync-commerce', function (): int {
 Schedule::command('crm:notify-follow-ups')->everyMinute();
 Schedule::command('almas:sync-inventory')->everyMinute();
 Schedule::command('almas:sync-commerce')->everyMinute();
+Schedule::command('crm:generate-sales-alerts')->hourly();
