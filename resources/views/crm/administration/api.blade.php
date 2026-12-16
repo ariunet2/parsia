@@ -106,6 +106,45 @@
         @endif
     </section>
 
+    <section class="panel api-admin__section" aria-labelledby="almas-commerce-runs-title">
+        <header class="api-admin__heading">
+            <div>
+                <h2 id="almas-commerce-runs-title">سوابق دریافت تجاری</h2>
+                <p>آخرین دریافت موفق تجاری <strong>{{ $almasCommerceLastSuccess ? \App\Crm\Activity\ActivityTime::format($almasCommerceLastSuccess->finished_at) : 'ثبت نشده' }}</strong></p>
+            </div>
+            <form method="post" action="{{ route('crm.admin.api.almas.commerce.sync') }}">
+                @csrf
+                <button type="submit" @disabled(! $almasSettings['server_url_configured'] || ! $almasCommerceViewsConfigured)>{{ $almasCommerceRuns->first()?->failure_code ? 'تلاش مجدد' : 'دریافت دستی' }}</button>
+            </form>
+        </header>
+        @unless ($almasCommerceViewsConfigured)
+            <p class="api-admin__empty">viewهای تجاری Almas در پیکربندی ثبت نشده‌اند؛ تا تأیید سند API الماس، گزارش‌ها با دادهٔ نمونهٔ فایل‌محور توسعه می‌یابند.</p>
+        @endunless
+        @if ($almasErrors['commerceSync'] ?? null)
+            <p class="api-admin__error" role="alert">{{ $almasErrors['commerceSync'] }}</p>
+        @endif
+        @if ($almasCommerceRuns->isEmpty())
+            <p class="api-admin__empty">هنوز گزارشی از دریافت تجاری ثبت نشده است.</p>
+        @else
+            <ul class="api-admin__runs">
+                @foreach ($almasCommerceRuns as $run)
+                    <li>
+                        <time datetime="{{ $run->started_at->toIso8601String() }}">{{ \App\Crm\Activity\ActivityTime::format($run->started_at) }}</time>
+                        @if ($run->failure_code)
+                            <strong class="api-admin__error">ناموفق</strong>
+                            <span>{{ $almasFailureCodes[$run->failure_code] ?? 'خطا در دریافت تجاری' }}</span>
+                        @elseif ($run->finished_at)
+                            <strong>موفق</strong>
+                            <span>{{ $run->processed_count }} رکورد</span>
+                        @else
+                            <strong>در حال دریافت</strong>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+
     <section class="panel api-admin__section" aria-labelledby="customer-api-title">
         <header class="api-admin__heading">
             <div>

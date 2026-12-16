@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Crm;
 
+use App\Crm\Administration\AlmasCommerceSync;
 use App\Crm\Administration\AlmasInventorySync;
 use App\Models\AccountingSyncRun;
 use App\Support\ActivityAudit;
@@ -18,6 +19,8 @@ class ApiAdministrationController
     {
         $settings = DB::table('crm_almas_settings')->where('id', 1)->first();
         $almasSource = DB::table('accounting_sources')->where('key', 'almas')->first();
+        $failureCodes = $this->almasFailureCodes();
+        $commerceViews = array_filter(config('almas.commerce.views', []), fn ($view): bool => is_string($view) && trim($view) !== '');
 
         return view('crm.administration.api', [
             'enabled' => (bool) DB::table('crm_api_settings')->where('id', 1)->value('enabled'),
@@ -47,24 +50,25 @@ class ApiAdministrationController
                     ->orderByDesc('finished_at')
                     ->first(),
             'almasErrors' => session('almasErrors', []),
-            'almasFailureCodes' => [
-                'already_running' => 'همگام‌سازی دیگری در حال اجرا است.',
-                'disabled' => 'همگام‌سازی تا زمان ذخیره نشانی مجاز سرور غیرفعال است.',
-                'not_due' => 'هنوز زمان همگام‌سازی برنامه‌ریزی‌شده نرسیده است.',
-                'endpoint_not_trusted' => 'نشانی سرور تنظیم‌شده مجاز نیست.',
-                'credentials_unavailable' => 'اطلاعات ذخیره‌شده احراز هویت در دسترس نیست.',
-                'invalid_auth_configuration' => 'تنظیمات احراز هویت ناقص یا نامعتبر است.',
-                'redirect_rejected' => 'سرور Almas درخواست را به نشانی دیگری هدایت کرد.',
-                'remote_unavailable' => 'سرور Almas موقتاً در دسترس نیست.',
-                'remote_rejected' => 'سرور Almas درخواست را نپذیرفت.',
-                'response_too_large' => 'حجم پاسخ Almas از حد مجاز بیشتر است.',
-                'invalid_json' => 'پاسخ Almas قالب JSON معتبری ندارد.',
-                'invalid_payload' => 'ساختار پاسخ Almas پشتیبانی نمی‌شود.',
-                'invalid_row' => 'پاسخ Almas شامل ردیف موجودی نامعتبر است.',
-                'duplicate_product' => 'پاسخ Almas دارای کد کالای تکراری است.',
-                'empty_inventory' => 'پاسخ Almas برای انبار ۰۰۳ کالایی ندارد.',
-                'sync_failed' => 'همگام‌سازی موجودی انجام نشد. تنظیمات سرور و دسترسی سرویس را بررسی کنید.',
-            ],
+            'almasFailureCodes' => $failureCodes,
+            'almasCommerceRuns' => $almasSource === null
+                ? collect()
+                : AccountingSyncRun::query()
+                    ->where('accounting_source_id', $almasSource->id)
+                    ->where('dataset', 'commerce')
+                    ->orderByDesc('started_at')
+                    ->limit(10)
+                    ->get(),
+            'almasCommerceLastSuccess' => $almasSource === null || $commerceViews === []
+                ? null
+                : AccountingSyncRun::query()
+                    ->where('accounting_source_id', $almasSource->id)
+                    ->where('dataset', 'commerce')
+                    ->whereNull('failure_code')
+                    ->whereNotNull('finished_at')
+                    ->orderByDesc('finished_at')
+                    ->first(),
+            'almasCommerceViewsConfigured' => $commerceViews !== [],
         ]);
     }
 
@@ -186,6 +190,41 @@ class ApiAdministrationController
         return redirect()->route('crm.admin.api.index')->with('almasErrors', [
             'sync' => $result['message'],
         ]);
+    }
+
+    public function syncAlmasCommerce(AlmasCommerceSync $sync): RedirectResponse
+    {
+        $result = $sync->handle(force: true);
+        if ($result['success']) {
+            return redirect()->route('crm.admin.api.index')->with('status', $result['message']);
+        }
+
+        return redirect()->route('crm.admin.api.index')->with('almasErrors', [
+            'commerceSync' => $result['message'],
+        ]);
+    }
+
+    /** @return array<string, string> */
+    private function almasFailureCodes(): array
+    {
+        return [
+            'already_running' => 'همگام‌سازی دیگری در حال اجرا است.',
+            'disabled' => 'همگام‌سازی تا زمان ذخیره نشانی مجاز سرور یا تنظیم viewهای تجاری غیرفعال است.',
+            'not_due' => 'هنوز زمان همگام‌سازی برنامه‌ریزی‌شده نرسیده است.',
+            'endpoint_not_trusted' => 'نشانی سرور تنظیم‌شده مجاز نیست.',
+            'credentials_unavailable' => 'اطلاعات ذخیره‌شده احراز هویت در دسترس نیست.',
+            'invalid_auth_configuration' => 'تنظیمات احراز هویت ناقص یا نامعتبر است.',
+            'redirect_rejected' => 'سرور Almas درخواست را به نشانی دیگری هدایت کرد.',
+            'remote_unavailable' => 'سرور Almas موقتاً در دسترس نیست.',
+            'remote_rejected' => 'سرور Almas درخواست را نپذیرفت.',
+            'response_too_large' => 'حجم پاسخ Almas از حد مجاز بیشتر است.',
+            'invalid_json' => 'پاسخ Almas قالب JSON معتبری ندارد.',
+            'invalid_payload' => 'ساختار پاسخ Almas پشتیبانی نمی‌شود.',
+            'invalid_row' => 'پاسخ Almas شامل ردیف نامعتبر است.',
+            'duplicate_product' => 'پاسخ Almas دارای کد تکراری است.',
+            'empty_inventory' => 'پاسخ Almas برای انبار ۰۰۳ کالایی ندارد.',
+            'sync_failed' => 'همگام‌سازی Almas انجام نشد. تنظیمات سرور، نگاشت ستون‌ها و تطبیق شناسه‌ها را بررسی کنید.',
+        ];
     }
 
     public function update(Request $request): RedirectResponse

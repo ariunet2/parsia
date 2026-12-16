@@ -42,6 +42,7 @@ Route::prefix('crm')->group(function () {
             Route::patch('/api', [ApiAdministrationController::class, 'update'])->name('api.update');
             Route::patch('/api/almas', [ApiAdministrationController::class, 'updateAlmas'])->name('api.almas.update');
             Route::post('/api/almas/sync', [ApiAdministrationController::class, 'syncAlmas'])->name('api.almas.sync');
+            Route::post('/api/almas/commerce/sync', [ApiAdministrationController::class, 'syncAlmasCommerce'])->name('api.almas.commerce.sync');
             Route::get('/users', [UserAdministrationController::class, 'index'])->name('users.index');
             Route::post('/users', [UserAdministrationController::class, 'store'])->name('users.store');
             Route::patch('/users/{user}', [UserAdministrationController::class, 'update'])->name('users.update');

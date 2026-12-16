@@ -1,6 +1,7 @@
 <?php
 
 use App\Crm\Activity\GenerateFollowUpNotifications;
+use App\Crm\Administration\AlmasCommerceSync;
 use App\Crm\Administration\AlmasInventorySync;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -26,5 +27,17 @@ Artisan::command('almas:sync-inventory', function (): int {
     return self::FAILURE;
 })->purpose('Synchronize Almas warehouse 003 inventory');
 
+Artisan::command('almas:sync-commerce', function (): int {
+    $result = app(AlmasCommerceSync::class)->handle();
+    if ($result['success']) {
+        $this->info($result['message']);
+        return self::SUCCESS;
+    }
+
+    $this->error($result['message']);
+    return self::FAILURE;
+})->purpose('Synchronize Almas commerce documents and balances');
+
 Schedule::command('crm:notify-follow-ups')->everyMinute();
 Schedule::command('almas:sync-inventory')->everyMinute();
+Schedule::command('almas:sync-commerce')->everyMinute();

@@ -26,7 +26,15 @@ final class ImportCommerce
     /** @return array{products: int, suppliers: int, sales: int, purchases: int, balances: int} */
     public function sync(CommerceFeed $feed, AccountingSource $source): array
     {
-        $rows = $feed->fetch();
+        return $this->import($feed->fetch(), $source);
+    }
+
+    /**
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @return array{products: int, suppliers: int, sales: int, purchases: int, balances: int}
+     */
+    public function import(array $rows, AccountingSource $source): array
+    {
         $products = $this->normalizeProducts($rows['products'], $source->id);
         $suppliers = $this->normalizeSuppliers($rows['suppliers'], $source->id);
         $sales = $this->normalizeDocuments($rows['sales'], true);
