@@ -47,4 +47,19 @@ final class ReportAccess
 
         return $filter->applyToSales(self::restrictCustomers($query, $user));
     }
+
+    /** ردیف‌های خرید (l)، فاکتور خرید (pi)، کالا (p) و تأمین‌کننده (s)؛ فقط با مجوز دید بهای خرید. */
+    public static function purchaseLines(ReportFilter $filter, User $user): Builder
+    {
+        $query = DB::table('purchase_invoice_lines as l')
+            ->join('purchase_invoices as pi', 'pi.id', '=', 'l.purchase_invoice_id')
+            ->join('products as p', 'p.id', '=', 'l.product_id')
+            ->leftJoin('suppliers as s', 's.id', '=', 'pi.supplier_id');
+
+        if (! self::canViewPurchases($user)) {
+            $query->whereRaw('1 = 0');
+        }
+
+        return $filter->applyToPurchase($query);
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Crm;
 
+use App\Crm\Reporting\PurchaseReport;
 use App\Crm\Reporting\ReportAccess;
 use App\Crm\Reporting\ReportFilter;
 use App\Crm\Reporting\SalesReport;
@@ -47,6 +48,64 @@ class BiReportController
                     (int) ($data['limit'] ?? 100),
                     (bool) ($data['compare'] ?? false),
                 ),
+            ]),
+            default => response()->json(['view' => 'summary', 'range' => $this->range($filter)] + $report->summary($filter)),
+        };
+    }
+
+    public function purchase(Request $request): JsonResponse
+    {
+        $user = $this->authorized();
+        abort_unless(ReportAccess::canViewPurchases($user), 403);
+        $data = $this->validated($request, [
+            'view' => ['nullable', 'string', Rule::in(['summary', 'breakdown', 'price-trend', 'product-price-trends', 'versus-sales', 'profitability'])],
+            'granularity' => ['nullable', 'string', Rule::in(PurchaseReport::GRANULARITIES)],
+            'dimension' => ['nullable', 'string', Rule::in([...PurchaseReport::DIMENSIONS, 'customer'])],
+            'limit' => ['nullable', 'integer', 'between:1,500'],
+            'compare' => ['nullable', 'boolean'],
+        ]);
+        $filter = ReportFilter::fromArray($request->all());
+        $report = new PurchaseReport($user);
+        $view = $data['view'] ?? 'summary';
+        $dimension = $data['dimension'] ?? 'product';
+
+        abort_if($view === 'breakdown' && ! in_array($dimension, PurchaseReport::DIMENSIONS, true), 422);
+        abort_if($view === 'profitability' && ! in_array($dimension, ['product', 'customer', 'product_group'], true), 422);
+        abort_if($view === 'profitability' && ! ReportAccess::canViewProfit($user), 403);
+
+        return match ($view) {
+            'breakdown' => response()->json([
+                'view' => 'breakdown',
+                'dimension' => $dimension,
+                'range' => $this->range($filter),
+                'rows' => $report->breakdown(
+                    $filter,
+                    $dimension,
+                    (int) ($data['limit'] ?? 100),
+                    (bool) ($data['compare'] ?? false),
+                ),
+            ]),
+            'price-trend' => response()->json([
+                'view' => 'price-trend',
+                'granularity' => $data['granularity'] ?? 'month',
+                'range' => $this->range($filter),
+                'rows' => $report->priceTrend($filter, $data['granularity'] ?? 'month'),
+            ]),
+            'product-price-trends' => response()->json([
+                'view' => 'product-price-trends',
+                'range' => $this->range($filter),
+                'rows' => $report->productPriceTrends($filter, (int) ($data['limit'] ?? 20)),
+            ]),
+            'versus-sales' => response()->json([
+                'view' => 'versus-sales',
+                'range' => $this->range($filter),
+                'rows' => $report->versusSales($filter, (int) ($data['limit'] ?? 20)),
+            ]),
+            'profitability' => response()->json([
+                'view' => 'profitability',
+                'dimension' => $dimension,
+                'range' => $this->range($filter),
+                'rows' => $report->profitability($filter, $dimension, (int) ($data['limit'] ?? 100), (bool) ($data['compare'] ?? false)),
             ]),
             default => response()->json(['view' => 'summary', 'range' => $this->range($filter)] + $report->summary($filter)),
         };

@@ -170,11 +170,17 @@ final class SalesReport
         ];
     }
 
+    /** برچسب ماه شمسی از کلید سال*۱۰۰+ماه. */
+    public static function monthLabel(int $key): string
+    {
+        return JalaliCalendar::MONTHS[((int) $key % 100) - 1].' '.intdiv((int) $key, 100);
+    }
+
     private static function bucketLabel(string $granularity, string $key): string
     {
         return match ($granularity) {
             'day' => vsprintf('%04d/%02d/%02d', JalaliCalendar::parts(CarbonImmutable::parse($key.' 00:00:00', ActivityTime::TIMEZONE))),
-            'month' => JalaliCalendar::MONTHS[((int) $key % 100) - 1].' '.intdiv((int) $key, 100),
+            'month' => self::monthLabel((int) $key),
             default => $key,
         };
     }

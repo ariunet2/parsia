@@ -117,6 +117,23 @@ final class ReportFilter
         return $query;
     }
 
+    /** فیلترهای مرتبط را روی کوئری ردیف‌های خرید (l, pi, p) اعمال می‌کند؛ فیلتر مشتری و کارشناس معنا ندارد. */
+    public function applyToPurchase(Builder $query): Builder
+    {
+        $query->where('pi.status', 'final')
+            ->where('pi.invoiced_at', '>=', $this->from->format('Y-m-d H:i:s'))
+            ->where('pi.invoiced_at', '<', $this->to->format('Y-m-d H:i:s'));
+
+        if ($this->productId !== null) {
+            $query->where('l.product_id', $this->productId);
+        }
+        if ($this->productGroup !== null) {
+            $query->where('p.group_code', $this->productGroup);
+        }
+
+        return $query;
+    }
+
     private static function day(string $value, string $field): CarbonImmutable
     {
         $value = trim($value);

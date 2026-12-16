@@ -17,3 +17,14 @@ GET /crm/bi/reports/sales?view=breakdown&dimension=product_group&from=2026-12-01
 ```
 
 پاسخ همیشه `range` (بازهٔ ISO به وقت UTC) و `view` را برمی‌گرداند تا فراخوانی قابل بازبینی باشد.
+
+## گزارش خرید و سودآوری
+
+`GET /crm/bi/reports/purchase` (نام مسیر: `crm.bi.reports.purchase`) — نیازمند مجوز `crm.sales.fields.purchase_cost.view` در کنار `crm.reports.view`. دید خرید وابسته به مشتری نیست و برای همهٔ دارندگان مجوز یکسان است.
+
+- `view=summary` (پیش‌فرض): `invoice_amount`، `return_amount`، `discount_amount`، `net_purchase`، `invoice_count`، `quantity`، `weight_kg` و `avg_unit_price` (میانگین موزون = خالص خرید بر تعداد) برای دورهٔ جاری، دورهٔ قبل و تغییرها.
+- `view=breakdown&dimension=product|supplier|product_group&limit&compare`: سهم از خالص خرید و مقایسهٔ دوره‌ای.
+- `view=price-trend&granularity=month|day|year`: روند میانگین موزون قیمت خرید.
+- `view=product-price-trends&limit`: برای کالاهای پر خرید، سری ماهانهٔ میانگین قیمت خرید در `months`.
+- `view=versus-sales&limit`: به تفکیک کالا، `net_purchase`، `net_sales` (با محدودهٔ دید مشتری کاربر) و تفاوت آن دو.
+- `view=profitability&dimension=product|customer|product_group&compare`: سود ناخالص و حاشیهٔ سود از سمت فروش؛ نیازمند مجوز `crm.sales.fields.profit.view`.
