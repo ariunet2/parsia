@@ -62,6 +62,68 @@
         </dl>
     </section>
 
+    @if ($purchase['summary'] !== null || $purchase['balance'] !== null)
+        @php
+            $organization = app(\App\Crm\Administration\OrganizationSettings::class);
+            $formatMoney = fn ($amount) => $organization->formatMoney($amount);
+        @endphp
+        <section class="panel" aria-labelledby="customer-purchase-title">
+            <h2 id="customer-purchase-title">سوابق خرید از حسابداری</h2>
+            @if ($purchase['summary'] !== null)
+                <dl class="summary-grid">
+                    <div class="summary-card">
+                        <dt>مجموع خرید خالص</dt>
+                        <dd><bdi>{{ $formatMoney($purchase['summary']['net_sales']) }}</bdi> <span class="muted">{{ $organization->currencyLabel() }}</span></dd>
+                    </div>
+                    <div class="summary-card">
+                        <dt>تعداد فاکتور</dt>
+                        <dd>{{ $purchase['summary']['invoice_count'] }}</dd>
+                    </div>
+                    <div class="summary-card">
+                        <dt>میانگین ارزش سفارش</dt>
+                        <dd><bdi>{{ $formatMoney($purchase['summary']['average_order_value']) }}</bdi> <span class="muted">{{ $organization->currencyLabel() }}</span></dd>
+                    </div>
+                    <div class="summary-card">
+                        <dt>آخرین خرید</dt>
+                        <dd>{{ $purchase['summary']['last_purchase_at'] }}</dd>
+                    </div>
+                    @if ($purchase['balance'] !== null)
+                        <div class="summary-card">
+                            <dt>ماندهٔ حساب</dt>
+                            <dd><bdi>{{ $formatMoney($purchase['balance']['amount']) }}</bdi> <span class="muted">{{ $organization->currencyLabel() }} — {{ $purchase['balance']['source_name'] }}</span></dd>
+                        </div>
+                    @endif
+                </dl>
+            @endif
+            @if ($purchase['invoices'] !== [])
+                <div class="record-list">
+                    @foreach ($purchase['invoices'] as $invoice)
+                        <article class="record">
+                            <div class="record__head">
+                                <strong>{{ $invoice['document_type'] === 'return' ? 'برگشت فروش' : 'فاکتور فروش' }}{{ $invoice['number'] !== null ? ' شمارهٔ '.ltrim($invoice['number'], '0') : '' }}</strong>
+                                <span class="muted">{{ $invoice['jalali_date'] }}{{ $invoice['agent_name'] !== null ? ' — '.$invoice['agent_name'] : '' }}</span>
+                            </div>
+                            <p class="record__body"><bdi>{{ $formatMoney($invoice['net_amount']) }}</bdi> {{ $organization->currencyLabel() }}</p>
+                        </article>
+                    @endforeach
+                </div>
+            @elseif ($purchase['summary'] === null)
+                <p class="muted">هنوز خریدی از حسابداری برای این مشتری ثبت نشده است.</p>
+            @endif
+            @if ($purchase['favorite_products'] !== [])
+                <h3>کالاهای مورد علاقه</h3>
+                <ul class="record-list">
+                    @foreach ($purchase['favorite_products'] as $product)
+                        <li class="record">
+                            <strong>{{ $product['name'] }}</strong>
+                            <span class="muted">— <bdi>{{ $formatMoney($product['net_amount']) }}</bdi> {{ $organization->currencyLabel() }} / {{ rtrim(rtrim(number_format($product['quantity'], 3), '0'), '.') }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    @endif
+
     <section class="panel" aria-labelledby="customer-notes-title">
         <h2 id="customer-notes-title">یادداشت‌های پرونده</h2>
         @if ($errors->any())

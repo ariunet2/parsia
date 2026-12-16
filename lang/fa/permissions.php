@@ -21,4 +21,6 @@ return [
     'crm.pipeline.manage' => 'مدیریت مسیر فروش و مراحل آن',
     'crm.sales.fields.profit.view' => 'مشاهدهٔ سود فروش',
     'crm.sales.fields.purchase_cost.view' => 'مشاهدهٔ قیمت خرید',
+    'crm.sales.fields.balance.view' => 'مشاهدهٔ ماندهٔ حساب مشتری',
+    'crm.reports.view' => 'مشاهدهٔ گزارش‌های BI',
 ];

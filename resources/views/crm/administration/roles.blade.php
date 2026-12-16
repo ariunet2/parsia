@@ -92,6 +92,11 @@
                     >
                     <span>{{ $permissionLabels['crm.sales.fields.profit.view'] }}</span>
                 </label>
+                <label class="choice">
+                    <input type="checkbox" name="balance" value="1" @checked(old('balance', $salesPermissionKeys->contains('crm.sales.fields.balance.view')))
+                    >
+                    <span>{{ $permissionLabels['crm.sales.fields.balance.view'] ?? 'crm.sales.fields.balance.view' }}</span>
+                </label>
             </div>
             <div class="form-actions">
                 <button class="button" type="submit">ذخیرهٔ دسترسی مالی</button>

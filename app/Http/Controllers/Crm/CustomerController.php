@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Crm;
 
 use App\Http\Resources\Crm\CustomerResource;
+use App\Crm\Reporting\CustomerPurchaseProfile;
 use App\Models\Customer;
 use App\Models\CustomerFollowUp;
 use App\Models\CustomerInteraction;
@@ -54,6 +55,7 @@ class CustomerController
             'activity' => $activity,
             'profileOptions' => CustomerProfileOption::orderBy('name')->get()->groupBy('kind'),
             'notes' => $customer->notes()->with('author:id,name')->latest('id')->simplePaginate(10, ['*'], 'notes_page'),
+            'purchase' => (new CustomerPurchaseProfile($request->user()))->build($customer),
         ]);
     }
 

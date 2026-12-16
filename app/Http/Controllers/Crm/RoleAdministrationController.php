@@ -16,6 +16,7 @@ class RoleAdministrationController
     private const FINANCIAL_PERMISSIONS = [
         'purchase_cost' => 'crm.sales.fields.purchase_cost.view',
         'profit' => 'crm.sales.fields.profit.view',
+        'balance' => 'crm.sales.fields.balance.view',
     ];
 
     public function index(): View
@@ -72,6 +73,7 @@ class RoleAdministrationController
         $input = $request->validate([
             'purchase_cost' => ['sometimes', 'boolean'],
             'profit' => ['sometimes', 'boolean'],
+            'balance' => ['sometimes', 'boolean'],
         ]);
 
         DB::transaction(function () use ($input): void {
