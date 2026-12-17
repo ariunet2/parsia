@@ -28,50 +28,66 @@
         if (backdrop) backdrop.hidden = false;
         if (toggle) toggle.setAttribute('aria-expanded', 'true');
         document.body.classList.add('crm-nav-lock');
+
+        if (subPanel) {
+            if (activeGroup) showSub(activeGroup);
+            else subPanel.hidden = true;
+        }
     }
 
     function closeMobileMenu() {
         nav.classList.remove('is-open');
-        nav.classList.remove('is-mobile-sub');
         if (backdrop) backdrop.hidden = true;
         if (toggle) toggle.setAttribute('aria-expanded', 'false');
         document.body.classList.remove('crm-nav-lock');
     }
 
-    function openDesktopSub(groupKey) {
-        if (!subPanel || isMobile()) return;
-        const panels = subPanel.querySelectorAll('[data-sub-group]');
+    function showSub(groupKey) {
+        if (!subPanel) return false;
         let matched = false;
 
-        panels.forEach((panel) => {
+        subPanel.querySelectorAll('[data-sub-group]').forEach((panel) => {
             const isMatch = panel.dataset.subGroup === groupKey;
             panel.hidden = !isMatch;
             if (isMatch) matched = true;
         });
 
         if (!matched) {
-            closeDesktopSub();
-            return;
+            hideSub();
+            return false;
         }
 
         subPanel.hidden = false;
-        document.body.classList.add('crm-sub-open');
-        subOpen = true;
         setSubTitle(groupKey);
-
         menu.querySelectorAll('[data-rail-group]').forEach((btn) => {
             btn.setAttribute('aria-expanded', btn.dataset.railGroup === groupKey ? 'true' : 'false');
         });
+
+        return true;
     }
 
-    function closeDesktopSub() {
+    function hideSub() {
         if (!subPanel) return;
         subPanel.hidden = true;
-        document.body.classList.remove('crm-sub-open');
-        subOpen = false;
         menu.querySelectorAll('[data-rail-group]').forEach((btn) => {
             btn.setAttribute('aria-expanded', 'false');
         });
+    }
+
+    function openDesktopSub(groupKey) {
+        if (!subPanel || isMobile()) return;
+        if (!showSub(groupKey)) {
+            closeDesktopSub();
+            return;
+        }
+        document.body.classList.add('crm-sub-open');
+        subOpen = true;
+    }
+
+    function closeDesktopSub() {
+        hideSub();
+        document.body.classList.remove('crm-sub-open');
+        subOpen = false;
     }
 
     if (toggle) {
@@ -90,10 +106,7 @@
             e.preventDefault();
             const groupKey = btn.dataset.railGroup;
             if (isMobile()) {
-                menu.querySelectorAll('[data-sub-group]').forEach((panel) => {
-                    panel.hidden = panel.dataset.subGroup !== groupKey;
-                });
-                nav.classList.add('is-mobile-sub');
+                showSub(groupKey);
                 return;
             }
 
@@ -103,12 +116,6 @@
                 if (subPanel) subPanel.dataset.currentGroup = groupKey;
                 openDesktopSub(groupKey);
             }
-        });
-    });
-
-    menu.querySelectorAll('[data-mobile-back]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            nav.classList.remove('is-mobile-sub');
         });
     });
 
