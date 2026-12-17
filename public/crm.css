@@ -1476,10 +1476,25 @@ textarea:focus {
         width: 100%;
         border-inline-end: 0;
         padding: 14px 12px;
+        align-items: stretch;
     }
 
-    .crm-rail-list {
-        display: none;
+    .crm-rail-brand {
+        margin-inline-start: auto;
+        margin-inline-end: auto;
+    }
+
+    .crm-rail-item {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 13px 14px;
+        font-size: 14px;
+    }
+
+    .crm-rail-item .crm-icon-lg {
+        width: 20px;
+        height: 20px;
     }
 
     .crm-nav.is-mobile-sub .crm-rail-list,

@@ -2,13 +2,12 @@
     'use strict';
 
     const menu = document.getElementById('crm-menu');
+    const nav = document.getElementById('crm-nav');
     const toggle = document.getElementById('menu-toggle');
     const backdrop = document.getElementById('crm-nav-backdrop');
     const subPanel = document.getElementById('crm-submenu');
-    const subToggle = document.getElementById('crm-submenu-pin');
-    const rail = document.getElementById('crm-rail');
 
-    if (!menu) return;
+    if (!menu || !nav) return;
 
     const mobileQuery = window.matchMedia('(max-width: 1023px)');
     const activeGroup = menu.dataset.activeGroup || '';
@@ -25,15 +24,15 @@
     }
 
     function openMobileMenu() {
-        menu.classList.add('is-open');
+        nav.classList.add('is-open');
         if (backdrop) backdrop.hidden = false;
         if (toggle) toggle.setAttribute('aria-expanded', 'true');
         document.body.classList.add('crm-nav-lock');
     }
 
     function closeMobileMenu() {
-        menu.classList.remove('is-open');
-        menu.classList.remove('is-mobile-sub');
+        nav.classList.remove('is-open');
+        nav.classList.remove('is-mobile-sub');
         if (backdrop) backdrop.hidden = true;
         if (toggle) toggle.setAttribute('aria-expanded', 'false');
         document.body.classList.remove('crm-nav-lock');
@@ -94,7 +93,7 @@
                 menu.querySelectorAll('[data-sub-group]').forEach((panel) => {
                     panel.hidden = panel.dataset.subGroup !== groupKey;
                 });
-                menu.classList.add('is-mobile-sub');
+                nav.classList.add('is-mobile-sub');
                 return;
             }
 
@@ -109,7 +108,7 @@
 
     menu.querySelectorAll('[data-mobile-back]').forEach((btn) => {
         btn.addEventListener('click', () => {
-            menu.classList.remove('is-mobile-sub');
+            nav.classList.remove('is-mobile-sub');
         });
     });
 
@@ -140,11 +139,9 @@
         openDesktopSub(activeGroup);
     }
 
-    if (rail) {
-        rail.querySelectorAll('a[href]').forEach((link) => {
-            link.addEventListener('click', () => {
-                if (isMobile()) closeMobileMenu();
-            });
+    nav.querySelectorAll('a[href]').forEach((link) => {
+        link.addEventListener('click', () => {
+            if (isMobile()) closeMobileMenu();
         });
-    }
+    });
 })();

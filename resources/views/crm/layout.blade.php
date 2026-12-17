@@ -82,7 +82,7 @@
     <div class="crm-nav-backdrop" id="crm-nav-backdrop" hidden></div>
 
     <div class="crm-nav" id="crm-nav">
-        <dialog id="crm-menu" class="crm-rail" aria-labelledby="menu-title" data-active-group="{{ $currentGroup }}">
+        <div id="crm-menu" class="crm-rail" aria-labelledby="menu-title" data-active-group="{{ $currentGroup }}">
             <a class="crm-rail-brand" href="{{ route('crm.dashboard') }}" aria-label="پنل پارسیا پرو" title="پنل پارسیا پرو">
                 @if ($organization['logo'])
                     <img src="{{ route('crm.brand.logo') }}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">
@@ -152,7 +152,7 @@
                     </form>
                 @endauth
             </div>
-        </dialog>
+        </div>
 
         <aside class="crm-submenu" id="crm-submenu" aria-label="زیرمنو" hidden>
             <div class="crm-submenu-head">
