@@ -222,6 +222,10 @@
                                 <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#megaphone"></use></svg>
                                 کمپین فعال‌سازی
                             </a>
+                            <a class="crm-submenu-link" href="{{ route('crm.reports.index') }}" @if (request()->routeIs('crm.reports.*')) aria-current="page" @endif>
+                                <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#file-text"></use></svg>
+                                گزارش‌ساز سفارشی
+                            </a>
                             <a class="crm-submenu-link" href="{{ route('crm.bi.index') }}" @if (request()->routeIs('crm.bi.index', 'crm.performance.*')) aria-current="page" @endif>
                                 <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#target"></use></svg>
                                 عملکرد کارشناسان
