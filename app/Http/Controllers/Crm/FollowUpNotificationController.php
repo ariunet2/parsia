@@ -16,10 +16,13 @@ class FollowUpNotificationController
 {
     public function index(Request $request): View
     {
-        Gate::authorize('viewAny', [CustomerFollowUp::class]);
+        $user = $request->user();
+        
+        // Allow access if user has basic CRM access
+        abort_unless($user->hasPermission('crm.access'), 403);
 
         $status = $this->validStatus($request->query('status'));
-        $query = $this->accessibleNotifications($request->user())->with(['followUp.customer']);
+        $query = $this->accessibleNotifications($user)->with(['followUp.customer']);
 
         if ($status === 'unread') {
             $query->whereNull('read_at');
@@ -38,9 +41,11 @@ class FollowUpNotificationController
 
     public function update(Request $request, CrmFollowUpNotification $notification): RedirectResponse
     {
-        Gate::authorize('viewAny', [CustomerFollowUp::class]);
-
         $user = $request->user();
+        
+        // Allow access if user has basic CRM access
+        abort_unless($user->hasPermission('crm.access'), 403);
+
         $notificationId = $notification->getKey();
         abort_unless($this->accessibleNotifications($user)->whereKey($notificationId)->exists(), 404);
 

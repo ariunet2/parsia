@@ -79,11 +79,11 @@ final class InactiveCampaigns
         $to = $from->copy()->addDays((int) $campaign->measure_days);
 
         $sales = DB::table('sales_invoices as i')
+            ->join('sales_invoice_lines as l', 'l.sales_invoice_id', '=', 'i.id')
             ->where('i.status', 'final')
             ->where('i.invoiced_at', '>=', $from->format('Y-m-d H:i:s'))
             ->where('i.invoiced_at', '<', $to->format('Y-m-d H:i:s'))
-            ->selectRaw('i.customer_id, COUNT(*) AS invoice_count,
-                COALESCE((SELECT SUM(l.net_amount) FROM sales_invoice_lines l WHERE l.sales_invoice_id = i.id), 0) AS net_amount')
+            ->selectRaw('i.customer_id, COUNT(DISTINCT i.id) AS invoice_count, COALESCE(SUM(l.net_amount), 0) AS net_amount')
             ->groupByRaw('i.customer_id')
             ->get()
             ->keyBy('customer_id');

@@ -72,6 +72,8 @@ class RolePermissionSeeder extends Seeder
             'crm.opportunities.work',
             'crm.customers.catalog.manage',
             'crm.reports.view',
+            'crm.sales.fields.purchase_cost.view',
+            'crm.sales.fields.profit.view',
         ],
         'executive' => [
             'crm.access',
@@ -91,10 +93,15 @@ class RolePermissionSeeder extends Seeder
             'crm.customers.catalog.manage',
             'crm.reports.view',
             'crm.sales.fields.balance.view',
+            'crm.sales.fields.purchase_cost.view',
+            'crm.sales.fields.profit.view',
         ],
         'finance_specialist' => [
             'crm.access',
             'crm.customers.view.all',
+            'crm.sales.fields.purchase_cost.view',
+            'crm.sales.fields.profit.view',
+            'crm.reports.view',
         ],
     ];
 

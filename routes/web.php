@@ -19,6 +19,7 @@ use App\Http\Controllers\Crm\SessionController;
 use App\Http\Controllers\Crm\RoleAdministrationController;
 use App\Http\Controllers\Crm\SalesAlertController;
 use App\Http\Controllers\Crm\UserAdministrationController;
+use App\Http\Controllers\Crm\ReportBuilderController;
 use App\Http\Middleware\RequireCrmExecutive;
 use App\Http\Middleware\RequireCrmApiEnabled;
 use App\Http\Middleware\RestrictCrmDemo;
@@ -30,6 +31,10 @@ Route::get('/', function () {
 
 Route::prefix('crm')->group(function () {
     Route::get('/brand/logo', [OrganizationSettingsController::class, 'logo'])->name('crm.brand.logo');
+    
+    // Public report link (no auth needed)
+    Route::get('/reports/public/{token}', [ReportBuilderController::class, 'viewPublic'])->name('reports.public');
+    
     Route::middleware('guest')->group(function () {
         Route::view('/login', 'crm.login')->name('login');
         Route::post('/login', [SessionController::class, 'store'])->name('crm.login.store');
@@ -94,6 +99,23 @@ Route::prefix('crm')->group(function () {
         Route::get('/bi/alerts-view', [BiPageController::class, 'alerts'])->name('bi.alerts');
         Route::get('/bi/campaigns-view', [BiPageController::class, 'campaigns'])->name('bi.campaigns');
         Route::get('/bi/campaigns-view/{campaign}', [BiPageController::class, 'campaignShow'])->name('bi.campaigns.view');
+        
+        // Report Builder Routes
+        Route::get('/reports', [ReportBuilderController::class, 'index'])->name('reports.index');
+        Route::get('/reports/create', [ReportBuilderController::class, 'create'])->name('reports.create');
+        Route::post('/reports', [ReportBuilderController::class, 'store'])->name('reports.store');
+        Route::get('/reports/{report}', [ReportBuilderController::class, 'show'])->name('reports.show');
+        Route::get('/reports/{report}/edit', [ReportBuilderController::class, 'edit'])->name('reports.edit');
+        Route::patch('/reports/{report}', [ReportBuilderController::class, 'update'])->name('reports.update');
+        Route::delete('/reports/{report}', [ReportBuilderController::class, 'destroy'])->name('reports.destroy');
+        Route::post('/reports/preview', [ReportBuilderController::class, 'preview'])->name('reports.preview');
+        Route::get('/reports/templates/list', [ReportBuilderController::class, 'templates'])->name('reports.templates');
+        Route::get('/reports/templates/{key}', [ReportBuilderController::class, 'loadTemplate'])->name('reports.templates.load');
+        Route::get('/reports/{report}/export', [ReportBuilderController::class, 'export'])->name('reports.export');
+        Route::post('/reports/{report}/share', [ReportBuilderController::class, 'share'])->name('reports.share');
+        Route::post('/reports/{report}/public-link', [ReportBuilderController::class, 'createPublicLink'])->name('reports.public-link');
+        Route::get('/reports/fields/{dataSource}', [ReportBuilderController::class, 'getFields'])->name('reports.fields');
+        
         Route::get('/notifications', [FollowUpNotificationController::class, 'index'])->name('notifications.index');
         Route::patch('/notifications/{notification}', [FollowUpNotificationController::class, 'update'])->name('notifications.update');
         Route::get('/', [CustomerController::class, 'index'])->name('customers.index');
