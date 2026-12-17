@@ -64,7 +64,8 @@ final class SalesAlertEngine
     /**
      * تأخیر در چرخهٔ معمول خرید: میانگین فاصلهٔ فاکتورها در پنجره با حداقل
      * تعداد فاکتور، ضرب در ضریب؛ روزهای گذشت از آخرین خرید.
-     * @param array<string, int|float|bool> $rule
+     *
+     * @param  array<string, int|float|bool>  $rule
      * @return list<array<string, mixed>>
      */
     private function purchaseDelays(array $rule): array
@@ -133,7 +134,8 @@ final class SalesAlertEngine
 
     /**
      * افت خرید: مقایسهٔ دورهٔ اخیر با دورهٔ هم‌طول قبل با حداقل فروش و درصد افت.
-     * @param array<string, int|float|bool> $rule
+     *
+     * @param  array<string, int|float|bool>  $rule
      * @return list<array<string, mixed>>
      */
     private function salesDrops(array $rule): array
@@ -191,7 +193,8 @@ final class SalesAlertEngine
     /**
      * پیشنهاد محصول مکمل: زوج کالاهای هم‌خریدار با حداقل مشتری مشترک و اطمینان،
      * برای مشتریانی که اخیر کالای نخست را خریده‌اند و کالای مکمل را در پنجره نخریده‌اند.
-     * @param array<string, int|float|bool> $rule
+     *
+     * @param  array<string, int|float|bool>  $rule
      * @return list<array<string, mixed>>
      */
     private function complementaryProducts(array $rule): array
@@ -283,7 +286,8 @@ final class SalesAlertEngine
 
     /**
      * فرصت مناسبتی: مشتری فصلی هر پنجرهٔ مناسبتی با سهم کافی که به فصل نزدیک است.
-     * @param array<string, int|float|bool> $rule
+     *
+     * @param  array<string, int|float|bool>  $rule
      * @return list<array<string, mixed>>
      */
     private function seasonalOpportunities(array $rule): array
@@ -338,7 +342,7 @@ final class SalesAlertEngine
             foreach ([$year, $year + 1] as $candidateYear) {
                 $start = JalaliCalendar::monthStart($candidateYear, (int) $month);
                 if ($start >= $now->subMonths(2) && $start <= $now->addMonths(13)) {
-                    $days[] = (int) ceil($start->diffInSeconds($now) / 86400);
+                    $days[] = (int) ceil($now->diffInSeconds($start) / 86400);
                 }
             }
         }
