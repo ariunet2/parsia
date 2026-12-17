@@ -15,10 +15,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
-/**
- * API هشدارهای فروش: فهرست با محدودهٔ دید کاربر، تبدیل هشدار به وظیفهٔ پیگیری
- * یا فرصت فروش و کنار گذاشتن هشدار.
- */
 class SalesAlertController
 {
     public function index(Request $request): JsonResponse
@@ -63,7 +59,7 @@ class SalesAlertController
         ])->all()]);
     }
 
-    public function convert(Request $request, SalesAlert $alert): JsonResponse
+    public function convert(Request $request, SalesAlert $alert): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $user = $request->user();
         abort_unless($user !== null && $user->hasPermission('crm.access') && $user->hasPermission('crm.reports.view'), 403);
@@ -126,10 +122,18 @@ class SalesAlertController
             return ['opportunity_id' => $opportunity->id];
         });
 
+        if (! $request->expectsJson()) {
+            $message = $data['target'] === 'follow_up'
+                ? 'هشدار به وظیفهٔ پیگیری تبدیل شد.'
+                : 'هشدار به فرصت فروش تبدیل شد.';
+
+            return redirect()->route('crm.bi.alerts')->with('status', $message);
+        }
+
         return response()->json(['status' => 'converted'] + $converted);
     }
 
-    public function dismiss(Request $request, SalesAlert $alert): JsonResponse
+    public function dismiss(Request $request, SalesAlert $alert): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $user = $request->user();
         abort_unless($user !== null && $user->hasPermission('crm.access') && $user->hasPermission('crm.reports.view'), 403);
@@ -138,10 +142,13 @@ class SalesAlertController
 
         $alert->forceFill(['status' => 'dismissed', 'dismissed_at' => now('UTC'), 'dismissed_by' => $user->id])->save();
 
+        if (! $request->expectsJson()) {
+            return redirect()->route('crm.bi.alerts')->with('status', 'هشدار کنار گذاشته شد.');
+        }
+
         return response()->json(['status' => 'dismissed']);
     }
 
-    /** هشدارهای مشتریان قابل‌دیدن کاربر؛ کارشناس فقط هشدار مشتریان خودش را می‌بیند. */
     private function visibleTo(User $user): \Illuminate\Database\Eloquent\Builder
     {
         return SalesAlert::query()->whereHas('customer', fn ($customers) => $customers->visibleTo($user));

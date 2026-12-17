@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Crm\ActivityLogController;
+use App\Http\Controllers\Crm\BiPageController;
 use App\Http\Controllers\Crm\BiReportController;
 use App\Http\Controllers\Crm\CampaignController;
 use App\Http\Controllers\Crm\ActivityReportController;
@@ -85,6 +86,14 @@ Route::prefix('crm')->group(function () {
         Route::get('/bi/saved-reports/{savedReport}/open', [SavedReportController::class, 'open'])->name('saved-reports.open');
         Route::delete('/bi/saved-reports/{savedReport}', [SavedReportController::class, 'destroy'])->name('saved-reports.destroy');
         Route::get('/performance', [ActivityReportController::class, 'performance'])->name('performance.index');
+        Route::get('/bi/overview', [BiPageController::class, 'overview'])->name('bi.overview');
+        Route::get('/bi/sales-view', [BiPageController::class, 'sales'])->name('bi.sales');
+        Route::get('/bi/purchase-view', [BiPageController::class, 'purchase'])->name('bi.purchase');
+        Route::get('/bi/customers-view', [BiPageController::class, 'customers'])->name('bi.customers');
+        Route::get('/bi/rfm-view', [BiPageController::class, 'rfm'])->name('bi.rfm');
+        Route::get('/bi/alerts-view', [BiPageController::class, 'alerts'])->name('bi.alerts');
+        Route::get('/bi/campaigns-view', [BiPageController::class, 'campaigns'])->name('bi.campaigns');
+        Route::get('/bi/campaigns-view/{campaign}', [BiPageController::class, 'campaignShow'])->name('bi.campaigns.view');
         Route::get('/notifications', [FollowUpNotificationController::class, 'index'])->name('notifications.index');
         Route::patch('/notifications/{notification}', [FollowUpNotificationController::class, 'update'])->name('notifications.update');
         Route::get('/', [CustomerController::class, 'index'])->name('customers.index');

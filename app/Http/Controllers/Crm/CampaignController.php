@@ -9,15 +9,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
-/**
- * API کمپین‌های مشتریان غیرفعال: ساخت کمپین گروهی از فهرست انتخابی مدیر،
- * فهرست کمپین‌ها و گزارش نتیجهٔ تماس‌ها و خرید مجدد.
- */
 class CampaignController
 {
-    public function store(Request $request, InactiveCampaigns $campaigns): JsonResponse
+    public function store(Request $request, InactiveCampaigns $campaigns): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $user = $this->authorized($request);
+
+        if (! $request->expectsJson() && $request->filled('due_on')) {
+            $jalali = \App\Crm\Activity\ActivityTime::parseDateString($request->input('due_on'));
+            if ($jalali !== null) {
+                $request->merge(['due_on' => $jalali]);
+            }
+        }
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
@@ -42,6 +45,12 @@ class CampaignController
             (int) ($data['measure_days'] ?? 30),
             $data['notes'] ?? null,
         );
+
+        if (! $request->expectsJson()) {
+            return redirect()
+                ->route('crm.bi.campaigns.view', $campaign)
+                ->with('status', 'کمپین ساخته شد و وظایف تماس تخصیص یافت.');
+        }
 
         return response()->json([
             'status' => 'created',

@@ -163,8 +163,10 @@
                                     <option value="{{ $fieldValue }}" selected>{{ $fieldValue }} (مقدار ثبت‌شده)</option>
                                 @endif
                             </select>
+                        @elseif ($fieldOption->field_type === 'date')
+                            <input id="customer-field-{{ $fieldKey }}" name="profile[fields][{{ $fieldKey }}]" type="text" class="crm-input crm-jalali-input" dir="ltr" placeholder="۱۴۰۳/۰۹/۲۵" data-jalali-display value="{{ $fieldValue }}" @disabled(!$fieldOption->is_active) @required($fieldOption->is_active && $fieldOption->is_required) @if ($fieldError) aria-invalid="true" aria-describedby="customer-field-{{ $fieldKey }}-error" @endif>
                         @else
-                            <input id="customer-field-{{ $fieldKey }}" name="profile[fields][{{ $fieldKey }}]" type="{{ in_array($fieldOption->field_type, ['number', 'date'], true) ? $fieldOption->field_type : 'text' }}" value="{{ $fieldValue }}" @disabled(!$fieldOption->is_active) @required($fieldOption->is_active && $fieldOption->is_required) @if ($fieldError) aria-invalid="true" aria-describedby="customer-field-{{ $fieldKey }}-error" @endif>
+                            <input class="crm-input" id="customer-field-{{ $fieldKey }}" name="profile[fields][{{ $fieldKey }}]" type="{{ $fieldOption->field_type === 'number' ? 'number' : 'text' }}" value="{{ $fieldValue }}" @disabled(!$fieldOption->is_active) @required($fieldOption->is_active && $fieldOption->is_required) @if ($fieldError) aria-invalid="true" aria-describedby="customer-field-{{ $fieldKey }}-error" @endif>
                         @endif
                         @if ($fieldError)<span id="customer-field-{{ $fieldKey }}-error" class="danger-text">{{ $errors->first($fieldName) }}</span>@endif
                     </div>

@@ -1,7 +1,7 @@
 @extends('crm.base')
 
 @section('body')
-    <main class="narrow">
+    <main class="crm-auth-shell">
         @yield('content')
     </main>
 @endsection

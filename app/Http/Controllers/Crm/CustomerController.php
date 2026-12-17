@@ -18,7 +18,27 @@ class CustomerController
 {
     public function index(Request $request): View
     {
-        return view('crm.customers', ['customers' => $this->customers($request)]);
+        $user = $request->user();
+        $baseQuery = Customer::visibleTo($user);
+
+        $cities = (clone $baseQuery)->whereNotNull('city')->where('city', '!=', '')->distinct()->orderBy('city')->pluck('city');
+        $provinces = (clone $baseQuery)->whereNotNull('province')->where('province', '!=', '')->distinct()->orderBy('province')->pluck('province');
+        $assignees = $user->hasPermission('crm.customers.view.all')
+            ? \App\Models\User::query()->orderBy('name')->get(['id', 'name'])
+            : collect();
+
+        return view('crm.customers', [
+            'customers' => $this->customers($request),
+            'cities' => $cities,
+            'provinces' => $provinces,
+            'assignees' => $assignees,
+            'filters' => [
+                'q' => trim((string) $request->input('q', '')),
+                'city' => trim((string) $request->input('city', '')),
+                'province' => trim((string) $request->input('province', '')),
+                'assigned_user_id' => trim((string) $request->input('assigned_user_id', '')),
+            ],
+        ]);
     }
 
     public function show(Request $request, Customer $customer): View
@@ -75,10 +95,43 @@ class CustomerController
     {
         Gate::authorize('viewAny', Customer::class);
 
-        return Customer::visibleTo($request->user())
-            ->with('assignedUser:id,name')
+        $query = Customer::visibleTo($request->user())
+            ->with('assignedUser:id,name');
+
+        $q = trim((string) $request->input('q', ''));
+        if ($q !== '') {
+            $like = '%'.$q.'%';
+            $query->where(function ($sub) use ($like): void {
+                $sub->where('display_name', 'like', $like)
+                    ->orWhere('company_name', 'like', $like)
+                    ->orWhere('first_name', 'like', $like)
+                    ->orWhere('last_name', 'like', $like)
+                    ->orWhere('mobile', 'like', $like)
+                    ->orWhere('customer_code', 'like', $like)
+                    ->orWhere('city', 'like', $like);
+            });
+        }
+
+        if (filled($request->input('city'))) {
+            $query->where('city', $request->input('city'));
+        }
+
+        if (filled($request->input('province'))) {
+            $query->where('province', $request->input('province'));
+        }
+
+        if (filled($request->input('assigned_user_id'))) {
+            if ($request->input('assigned_user_id') === 'unassigned') {
+                $query->whereNull('assigned_user_id');
+            } else {
+                $query->where('assigned_user_id', (int) $request->input('assigned_user_id'));
+            }
+        }
+
+        return $query
             ->orderBy('display_name')
             ->orderBy('id')
-            ->simplePaginate(20);
+            ->simplePaginate(20)
+            ->appends($request->only(['q', 'city', 'province', 'assigned_user_id']));
     }
 }
