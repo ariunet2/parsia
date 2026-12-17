@@ -118,7 +118,7 @@
         });
     });
 
-    menu.querySelectorAll('[data-mobile-back]').forEach((btn) => {
+    nav.querySelectorAll('[data-mobile-back]').forEach((btn) => {
         btn.addEventListener('click', () => {
             nav.classList.remove('is-mobile-sub');
             if (subPanel) subPanel.hidden = true;
