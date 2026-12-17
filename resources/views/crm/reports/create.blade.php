@@ -1,149 +1,174 @@
 @extends('crm.layout')
 
+@section('title', 'ساخت گزارش جدید')
+
+@section('breadcrumbs')
+    <a href="{{ route('crm.dashboard') }}">خانه</a>
+    <span class="crm-breadcrumb-sep" aria-hidden="true"><svg class="crm-icon crm-icon-sm" style="transform:scaleX(-1)"><use href="{{ asset('crm-icons.svg') }}#chevron-left"></use></svg></span>
+    <a href="{{ route('crm.reports.index') }}">گزارش‌ساز</a>
+    <span class="crm-breadcrumb-sep" aria-hidden="true"><svg class="crm-icon crm-icon-sm" style="transform:scaleX(-1)"><use href="{{ asset('crm-icons.svg') }}#chevron-left"></use></svg></span>
+    <span aria-current="page">ساخت گزارش</span>
+@endsection
+
+@section('subtitle', 'گزارش دلخواه خود را بسازید')
+
 @section('content')
-<div x-data="reportBuilder()" class="max-w-7xl mx-auto px-4 py-8">
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900">ساخت گزارش جدید</h1>
-        <p class="text-sm text-gray-600">گزارش دلخواه خود را بسازید</p>
+<div x-data="reportBuilder()">
+    <!-- قالب‌های آماده -->
+    <div class="crm-card">
+        <div class="crm-card-head">
+            <h2 class="crm-card-title">قالب‌های آماده</h2>
+        </div>
+        <div class="crm-card-body">
+            <div class="crm-grid-2">
+                @foreach($templates as $template)
+                    <button @click="loadTemplate('{{ $template['name'] }}')"
+                            type="button"
+                            class="crm-tpl-card"
+                            :class="selectedTemplate === '{{ $template['name'] }}' ? 'crm-tpl-active' : ''">
+                        <div class="crm-tpl-name">{{ $template['name'] }}</div>
+                        <div class="crm-tpl-desc">{{ $template['description'] }}</div>
+                    </button>
+                @endforeach
+            </div>
+        </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Main Form -->
-        <div class="lg:col-span-2 space-y-6">
-            <!-- Step 1: Templates -->
-            <div class="bg-white rounded-lg shadow p-6">
-                <h2 class="text-lg font-semibold mb-4">قالب‌های آماده</h2>
-                <div class="grid grid-cols-2 gap-3">
-                    @foreach($templates as $template)
-                        <button @click="loadTemplate('{{ $template['name'] }}')"
-                                class="p-4 border-2 rounded-lg text-right hover:border-indigo-500 transition"
-                                :class="selectedTemplate === '{{ $template['name'] }}' ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200'">
-                            <div class="font-medium text-gray-900">{{ $template['name'] }}</div>
-                            <div class="text-sm text-gray-600 mt-1">{{ $template['description'] }}</div>
-                        </button>
-                    @endforeach
-                </div>
-            </div>
-
-            <!-- Step 2: Data Source -->
-            <div class="bg-white rounded-lg shadow p-6">
-                <h2 class="text-lg font-semibold mb-4">منبع داده</h2>
-                <div class="grid grid-cols-2 gap-3">
-                    @foreach($dataSources as $source)
-                        <button @click="selectDataSource('{{ $source['key'] }}')"
-                                class="p-4 border-2 rounded-lg text-right hover:border-indigo-500 transition"
-                                :class="config.data_source === '{{ $source['key'] }}' ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200'">
-                            <div class="font-medium text-gray-900">{{ $source['label'] }}</div>
-                        </button>
-                    @endforeach
-                </div>
-            </div>
-
-            <!-- Step 3: Columns -->
-            <div class="bg-white rounded-lg shadow p-6" x-show="config.data_source">
-                <h2 class="text-lg font-semibold mb-4">ستون‌ها</h2>
-                <template x-for="(column, index) in config.columns" :key="index">
-                    <div class="flex gap-2 mb-3 items-center">
-                        <select x-model="column.field" @change="updatePreview()" class="flex-1 rounded-md border-gray-300">
-                            <option value="">انتخاب فیلد</option>
-                            <template x-for="field in availableFields" :key="field.field">
-                                <option :value="field.field" x-text="field.label"></option>
-                            </template>
-                        </select>
-                        <input type="text" x-model="column.label" @input="updatePreview()" 
-                               placeholder="عنوان" class="w-32 rounded-md border-gray-300">
-                        <button @click="removeColumn(index)" class="text-red-600 hover:text-red-800">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                            </svg>
-                        </button>
-                    </div>
-                </template>
-                <button @click="addColumn()" class="mt-2 text-indigo-600 hover:text-indigo-800 text-sm">
-                    + افزودن ستون
-                </button>
-            </div>
-
-            <!-- Step 4: Filters -->
-            <div class="bg-white rounded-lg shadow p-6" x-show="config.data_source">
-                <h2 class="text-lg font-semibold mb-4">فیلترها</h2>
-                <template x-for="(filter, index) in config.filters" :key="index">
-                    <div class="grid grid-cols-3 gap-2 mb-3">
-                        <select x-model="filter.field" @change="updatePreview()" class="rounded-md border-gray-300">
-                            <option value="">انتخاب فیلد</option>
-                            <template x-for="field in availableFields" :key="field.field">
-                                <option :value="field.field" x-text="field.label"></option>
-                            </template>
-                        </select>
-                        <select x-model="filter.operator" @change="updatePreview()" class="rounded-md border-gray-300">
-                            <option value="equals">برابر</option>
-                            <option value="contains">شامل</option>
-                            <option value="greater_than">بزرگتر از</option>
-                            <option value="less_than">کوچکتر از</option>
-                        </select>
-                        <input type="text" x-model="filter.value" @input="updatePreview()" 
-                               placeholder="مقدار" class="rounded-md border-gray-300">
-                    </div>
-                </template>
-                <button @click="addFilter()" class="mt-2 text-indigo-600 hover:text-indigo-800 text-sm">
-                    + افزودن فیلتر
-                </button>
-            </div>
-
-            <!-- Step 5: Chart -->
-            <div class="bg-white rounded-lg shadow p-6" x-show="config.data_source">
-                <h2 class="text-lg font-semibold mb-4">نمودار</h2>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">نوع نمودار</label>
-                        <select x-model="config.chart.type" @change="updatePreview()" class="w-full rounded-md border-gray-300">
-                            <option value="bar">ستونی</option>
-                            <option value="line">خطی</option>
-                            <option value="pie">دایره‌ای</option>
-                            <option value="donut">حلقه‌ای</option>
-                            <option value="area">ناحیه</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">محور X</label>
-                        <select x-model="config.chart.x_axis" @change="updatePreview()" class="w-full rounded-md border-gray-300">
-                            <option value="">انتخاب</option>
-                            <template x-for="col in config.columns" :key="col.field">
-                                <option :value="col.field" x-text="col.label"></option>
-                            </template>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Save -->
-            <div class="bg-white rounded-lg shadow p-6">
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">نام گزارش</label>
-                        <input type="text" x-model="reportName" class="w-full rounded-md border-gray-300" placeholder="گزارش من">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">توضیحات</label>
-                        <textarea x-model="reportDescription" rows="2" class="w-full rounded-md border-gray-300"></textarea>
-                    </div>
-                    <button @click="saveReport()" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700">
-                        ذخیره گزارش
+    <!-- منبع داده -->
+    <div class="crm-card">
+        <div class="crm-card-head">
+            <h2 class="crm-card-title">منبع داده</h2>
+        </div>
+        <div class="crm-card-body">
+            <div class="crm-grid-2">
+                @foreach($dataSources as $source)
+                    <button @click="selectDataSource('{{ $source['key'] }}')"
+                            type="button"
+                            class="crm-tpl-card"
+                            :class="config.data_source === '{{ $source['key'] }}' ? 'crm-tpl-active' : ''">
+                        <div class="crm-tpl-name">{{ $source['label'] }}</div>
                     </button>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    <!-- ستون‌ها -->
+    <div class="crm-card" x-show="config.data_source" x-cloak>
+        <div class="crm-card-head">
+            <h2 class="crm-card-title">ستون‌ها</h2>
+        </div>
+        <div class="crm-card-body">
+            <template x-for="(column, index) in config.columns" :key="index">
+                <div class="crm-row-fields">
+                    <select x-model="column.field" @change="updatePreview()" class="crm-select">
+                        <option value="">انتخاب فیلد</option>
+                        <template x-for="field in availableFields" :key="field.field">
+                            <option :value="field.field" x-text="field.label"></option>
+                        </template>
+                    </select>
+                    <input type="text" x-model="column.label" @input="updatePreview()" 
+                           placeholder="عنوان" class="crm-input">
+                    <button @click="removeColumn(index)" type="button" class="crm-btn-icon-danger">
+                        <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#x"></use></svg>
+                    </button>
+                </div>
+            </template>
+            <button @click="addColumn()" type="button" class="crm-btn">+ افزودن ستون</button>
+        </div>
+    </div>
+
+    <!-- فیلترها -->
+    <div class="crm-card" x-show="config.data_source" x-cloak>
+        <div class="crm-card-head">
+            <h2 class="crm-card-title">فیلترها</h2>
+        </div>
+        <div class="crm-card-body">
+            <template x-for="(filter, index) in config.filters" :key="index">
+                <div class="crm-filter-row">
+                    <select x-model="filter.field" @change="updatePreview()" class="crm-select">
+                        <option value="">انتخاب فیلد</option>
+                        <template x-for="field in availableFields" :key="field.field">
+                            <option :value="field.field" x-text="field.label"></option>
+                        </template>
+                    </select>
+                    <select x-model="filter.operator" @change="updatePreview()" class="crm-select">
+                        <option value="equals">برابر</option>
+                        <option value="contains">شامل</option>
+                        <option value="greater_than">بزرگتر از</option>
+                        <option value="less_than">کوچکتر از</option>
+                    </select>
+                    <input type="text" x-model="filter.value" @input="updatePreview()" 
+                           placeholder="مقدار" class="crm-input">
+                    <button @click="removeFilter(index)" type="button" class="crm-btn-icon-danger">
+                        <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#x"></use></svg>
+                    </button>
+                </div>
+            </template>
+            <button @click="addFilter()" type="button" class="crm-btn">+ افزودن فیلتر</button>
+        </div>
+    </div>
+
+    <!-- نمودار -->
+    <div class="crm-card" x-show="config.data_source" x-cloak>
+        <div class="crm-card-head">
+            <h2 class="crm-card-title">نمودار</h2>
+        </div>
+        <div class="crm-card-body">
+            <div class="crm-form-grid">
+                <div class="crm-field">
+                    <label class="crm-label" for="chart-type">نوع نمودار</label>
+                    <select id="chart-type" x-model="config.chart.type" @change="updatePreview()" class="crm-select">
+                        <option value="bar">ستونی</option>
+                        <option value="line">خطی</option>
+                        <option value="pie">دایره‌ای</option>
+                        <option value="donut">حلقه‌ای</option>
+                        <option value="area">ناحیه</option>
+                    </select>
+                </div>
+                <div class="crm-field">
+                    <label class="crm-label" for="chart-x">محور X</label>
+                    <select id="chart-x" x-model="config.chart.x_axis" @change="updatePreview()" class="crm-select">
+                        <option value="">انتخاب</option>
+                        <template x-for="col in config.columns" :key="col.field">
+                            <option :value="col.field" x-text="col.label"></option>
+                        </template>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- پیش‌نمایش نمودار -->
+            <div class="crm-chart-box">
+                <div x-show="loading" class="crm-spinner"></div>
+                <div x-show="!loading && previewData">
+                    <div class="crm-text-muted" x-text="previewData?.row_count + ' ردیف'"></div>
+                    <div id="preview-chart" style="height: 320px;"></div>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Live Preview -->
-        <div class="lg:col-span-1">
-            <div class="bg-white rounded-lg shadow p-6 sticky top-6">
-                <h2 class="text-lg font-semibold mb-4">پیش‌نمایش</h2>
-                <div x-show="loading" class="text-center py-8">
-                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto"></div>
+    <!-- ذخیره -->
+    <div class="crm-card">
+        <div class="crm-card-head">
+            <h2 class="crm-card-title">ذخیره گزارش</h2>
+        </div>
+        <div class="crm-card-body">
+            <div class="crm-form-stack">
+                <div class="crm-field">
+                    <label class="crm-label" for="report-name">نام گزارش <span class="crm-req">*</span></label>
+                    <input type="text" id="report-name" x-model="reportName" class="crm-input" placeholder="گزارش من" required>
                 </div>
-                <div x-show="!loading && previewData">
-                    <div class="text-sm text-gray-600 mb-4" x-text="previewData?.row_count + ' ردیف'"></div>
-                    <div id="preview-chart" class="h-64"></div>
+                <div class="crm-field">
+                    <label class="crm-label" for="report-desc">توضیحات</label>
+                    <textarea id="report-desc" x-model="reportDescription" rows="2" class="crm-textarea"></textarea>
+                </div>
+                <div class="crm-actions">
+                    <button @click="saveReport()" type="button" class="crm-btn crm-btn-primary">
+                        <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#save"></use></svg>
+                        ذخیره گزارش
+                    </button>
+                    <a href="{{ route('crm.reports.index') }}" class="crm-btn">انصراف</a>
                 </div>
             </div>
         </div>
@@ -178,9 +203,13 @@ function reportBuilder() {
         },
 
         async loadFields(source) {
-            const response = await fetch(`/crm/reports/fields/${source}`);
-            const data = await response.json();
-            this.availableFields = data.fields;
+            try {
+                const response = await fetch(`/crm/reports/fields/${source}`);
+                const data = await response.json();
+                this.availableFields = data.fields;
+            } catch (error) {
+                console.error('Load fields error:', error);
+            }
         },
 
         addColumn() {
@@ -198,6 +227,11 @@ function reportBuilder() {
             if (this.config.filters.length < 10) {
                 this.config.filters.push({ field: '', operator: 'equals', value: '' });
             }
+        },
+
+        removeFilter(index) {
+            this.config.filters.splice(index, 1);
+            this.updatePreview();
         },
 
         updatePreview() {
@@ -232,30 +266,137 @@ function reportBuilder() {
         },
 
         async saveReport() {
-            const response = await fetch('/crm/reports', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                },
-                body: JSON.stringify({
-                    name: this.reportName,
-                    description: this.reportDescription,
-                    data_source: this.config.data_source,
-                    config: this.config
-                })
-            });
-            const data = await response.json();
-            if (data.success) {
-                window.location.href = '/crm/reports/' + data.report.id;
+            if (!this.reportName || !this.config.data_source || this.config.columns.length === 0) {
+                alert('لطفاً نام، منبع داده و حداقل یک ستون را انتخاب کنید');
+                return;
+            }
+
+            try {
+                const response = await fetch('/crm/reports', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: JSON.stringify({
+                        name: this.reportName,
+                        description: this.reportDescription,
+                        data_source: this.config.data_source,
+                        config: this.config
+                    })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    window.location.href = '/crm/reports/' + data.report.id;
+                }
+            } catch (error) {
+                console.error('Save error:', error);
+                alert('خطا در ذخیره گزارش');
             }
         },
 
         async loadTemplate(name) {
             this.selectedTemplate = name;
-            // Load template config
+            // Load template config - implement later
         }
     }
 }
 </script>
+
+<style>
+.crm-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+}
+
+.crm-tpl-card {
+    padding: 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    text-align: right;
+    background: var(--surface);
+    transition: all 0.15s var(--ease);
+    cursor: pointer;
+}
+
+.crm-tpl-card:hover {
+    border-color: var(--brand);
+    background: var(--surface-hover);
+}
+
+.crm-tpl-active {
+    border-color: var(--brand) !important;
+    background: var(--brand-soft) !important;
+}
+
+.crm-tpl-name {
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+}
+
+.crm-tpl-desc {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.crm-row-fields {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+.crm-filter-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.5fr auto;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+.crm-btn-icon-danger {
+    padding: 8px;
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: background 0.15s var(--ease);
+}
+
+.crm-btn-icon-danger:hover {
+    background: var(--danger-bg);
+}
+
+.crm-chart-box {
+    margin-top: 20px;
+    padding: 20px;
+    background: var(--surface-subtle);
+    border-radius: var(--radius-md);
+    min-height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.crm-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--border);
+    border-top-color: var(--brand);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+</style>
 @endsection
