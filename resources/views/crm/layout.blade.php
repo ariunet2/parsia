@@ -256,6 +256,11 @@
                     </div>
                 @endif
             @endauth
+
+            <button type="button" class="crm-mobile-back" data-mobile-back>
+                <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#chevron-right"></use></svg>
+                بازگشت به منو
+            </button>
         </aside>
     </div>
 @endsection

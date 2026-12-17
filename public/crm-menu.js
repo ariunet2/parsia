@@ -29,14 +29,12 @@
         if (toggle) toggle.setAttribute('aria-expanded', 'true');
         document.body.classList.add('crm-nav-lock');
 
-        if (subPanel) {
-            if (activeGroup) showSub(activeGroup);
-            else subPanel.hidden = true;
-        }
+        if (subPanel) subPanel.hidden = true;
     }
 
     function closeMobileMenu() {
         nav.classList.remove('is-open');
+        nav.classList.remove('is-mobile-sub');
         if (backdrop) backdrop.hidden = true;
         if (toggle) toggle.setAttribute('aria-expanded', 'false');
         document.body.classList.remove('crm-nav-lock');
@@ -107,6 +105,7 @@
             const groupKey = btn.dataset.railGroup;
             if (isMobile()) {
                 showSub(groupKey);
+                nav.classList.add('is-mobile-sub');
                 return;
             }
 
@@ -116,6 +115,13 @@
                 if (subPanel) subPanel.dataset.currentGroup = groupKey;
                 openDesktopSub(groupKey);
             }
+        });
+    });
+
+    menu.querySelectorAll('[data-mobile-back]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            nav.classList.remove('is-mobile-sub');
+            if (subPanel) subPanel.hidden = true;
         });
     });
 
