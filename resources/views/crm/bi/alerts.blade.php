@@ -24,7 +24,7 @@
 
 @section('content')
     <form method="GET" action="{{ request()->url() }}" class="crm-filter-bar" aria-label="فیلتر هشدارها">
-        <div class="crm-field" style="min-width: 180px">
+        <div class="crm-field" style="min-width: 200px">
             <label class="crm-label" for="status">وضعیت</label>
             <select class="crm-select" id="status" name="status">
                 @foreach (['open' => 'باز', 'dismissed' => 'کنار گذاشته', 'converted' => 'تبدیل‌شده', 'all' => 'همه'] as $key => $label)
@@ -32,7 +32,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="crm-field" style="min-width: 180px">
+        <div class="crm-field" style="min-width: 200px">
             <label class="crm-label" for="severity">اهمیت</label>
             <select class="crm-select" id="severity" name="severity">
                 <option value="">همه</option>
@@ -47,25 +47,55 @@
         </button>
     </form>
 
-    <div class="crm-card">
-        <div class="crm-card-head"><h2 class="crm-card-title">{{ BiFormat::number($alerts->count()) }} هشدار</h2></div>
-        @forelse ($alerts as $alert)
-            <div style="padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px">
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-                    <span class="crm-badge {{ match ($alert->severity) { 'critical' => 'crm-badge-danger', 'important' => 'crm-badge-warning', default => 'crm-badge-info' } }}">{{ match ($alert->severity) { 'critical' => 'بحرانی', 'important' => 'مهم', default => 'اطلاع‌رسانی' } }}</span>
-                    <a href="{{ route('crm.customers.show', $alert->customer_id) }}" style="font-weight: 700">{{ $alert->customer?->display_name ?? 'مشتری حذف‌شده' }}</a>
-                    <span class="crm-page-sub">— {{ $alert->title }}</span>
+    @php
+        $counts = $alerts->countBy('severity');
+        $sevMeta = [
+            'critical' => ['بحرانی', 'danger'],
+            'important' => ['مهم', 'warning'],
+            'info' => ['اطلاع‌رسانی', 'info'],
+        ];
+    @endphp
+
+    <div class="crm-stats crm-alert-stats">
+        @foreach ($sevMeta as $key => [$label, $tone])
+            <a class="crm-stat crm-alert-stat crm-alert-stat-{{ $tone }}" href="{{ request()->fullUrlWithQuery(['severity' => $key]) }}">
+                <div class="crm-stat-top">
+                    <span class="crm-stat-label">{{ $label }}</span>
+                    <span class="crm-alert-dot crm-alert-dot-{{ $tone }}" aria-hidden="true"></span>
                 </div>
-                <p class="crm-page-sub">{{ $alert->reason }}</p>
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-                    <span class="crm-badge">کارشناس: {{ $alert->assignedUser?->name ?? '—' }}</span>
-                    <span class="crm-badge">ثبت: <x-jalali-date :value="$alert->generated_at" /></span>
-                    @if ($alert->status !== 'open')
-                        <span class="crm-badge">{{ ['converted' => 'تبدیل‌شده', 'dismissed' => 'کنار گذاشته'][$alert->status] ?? $alert->status }}</span>
-                    @endif
+                <div class="crm-stat-value">{{ BiFormat::number($counts[$key] ?? 0) }}</div>
+            </a>
+        @endforeach
+    </div>
+
+    <div class="crm-card">
+        <div class="crm-card-head">
+            <h2 class="crm-card-title">{{ BiFormat::number($alerts->count()) }} هشدار</h2>
+            @if ($severity)
+                <a class="crm-btn crm-btn-sm crm-btn-ghost" href="{{ request()->fullUrlWithQuery(['severity' => null]) }}">حذف فیلتر اهمیت</a>
+            @endif
+        </div>
+        @forelse ($alerts as $alert)
+            @php $tone = $sevMeta[$alert->severity][1] ?? 'info'; @endphp
+            <article class="crm-alert crm-alert-{{ $tone }}">
+                <div class="crm-alert-main">
+                    <div class="crm-alert-head">
+                        <span class="crm-badge crm-badge-{{ $tone }}">{{ $sevMeta[$alert->severity][0] ?? 'اطلاع‌رسانی' }}</span>
+                        <a class="crm-alert-customer" href="{{ route('crm.customers.show', $alert->customer_id) }}">{{ $alert->customer?->display_name ?? 'مشتری حذف‌شده' }}</a>
+                    </div>
+                    <h3 class="crm-alert-title">{{ $alert->title }}</h3>
+                    <p class="crm-alert-reason">{{ $alert->reason }}</p>
+                    <div class="crm-alert-meta">
+                        <span>کارشناس: <strong>{{ $alert->assignedUser?->name ?? '—' }}</strong></span>
+                        <span aria-hidden="true">•</span>
+                        <span>ثبت: <x-jalali-date :value="$alert->generated_at" /></span>
+                        @if ($alert->status !== 'open')
+                            <span class="crm-badge">{{ ['converted' => 'تبدیل‌شده', 'dismissed' => 'کنار گذاشته'][$alert->status] ?? $alert->status }}</span>
+                        @endif
+                    </div>
                 </div>
                 @if ($alert->status === 'open' && $canAssign)
-                    <div class="crm-actions" style="padding-top: 2px">
+                    <div class="crm-alert-actions">
                         <form method="POST" action="{{ route('crm.bi.alerts.convert', $alert) }}">
                             @csrf
                             <input type="hidden" name="target" value="follow_up">
@@ -89,7 +119,7 @@
                         </form>
                     </div>
                 @endif
-            </div>
+            </article>
         @empty
             <div class="crm-empty">
                 <span class="crm-empty-icon"><svg class="crm-icon crm-icon-lg" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#check-circle"></use></svg></span>
