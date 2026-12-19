@@ -1257,9 +1257,16 @@ textarea:focus {
 }
 
 .crm-jalali-input {
-    padding-inline-end: 40px;
+    /* The input is dir="ltr" while the toggle is placed by the RTL parent
+       (physical left), so reserve space on the physical left and right-align
+       the digits to avoid overlapping the calendar icon. */
+    padding-inline: 12px;
+    padding-left: 42px;
+    text-align: right;
     font-variant-numeric: tabular-nums;
 }
+
+.crm-jalali-control .crm-jalali-toggle { inset-inline-end: auto; inset-inline-start: auto; left: 4px; }
 
 .crm-jalali-toggle {
     position: absolute;
