@@ -100,25 +100,45 @@ class BiPageController
     {
         $user = $this->authorized($request);
 
-        $query = SalesAlert::query()->whereHas('customer', fn ($customers) => $customers->visibleTo($user))
-            ->with(['customer:id,display_name', 'assignedUser:id,name'])
+        $filters = $request->validate([
+            'status' => ['sometimes', 'nullable', 'in:open,dismissed,converted,all'],
+            'severity' => ['sometimes', 'nullable', 'in:critical,important,info'],
+            'q' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'per_page' => ['sometimes', 'nullable', 'in:10,25,50,100'],
+        ]);
+        $status = $filters['status'] ?? 'open';
+        $severity = $filters['severity'] ?? null;
+        $search = trim((string) ($filters['q'] ?? ''));
+        $perPage = (int) ($filters['per_page'] ?? 25);
+
+        $base = SalesAlert::query()->whereHas('customer', fn ($customers) => $customers->visibleTo($user));
+        if ($status !== 'all') {
+            $base->where('status', $status);
+        }
+        if ($search !== '') {
+            $like = '%'.addcslashes($search, '\\%_').'%';
+            $base->where(fn ($w) => $w->where('title', 'like', $like)
+                ->orWhereHas('customer', fn ($c) => $c->where('display_name', 'like', $like)));
+        }
+
+        // Severity totals ignore the severity filter so the stat cards stay clickable.
+        $counts = (clone $base)->reorder()->selectRaw('severity, COUNT(*) as total')->groupBy('severity')->pluck('total', 'severity');
+
+        $query = (clone $base)->with(['customer:id,display_name', 'assignedUser:id,name'])
             ->orderByRaw("CASE severity WHEN 'critical' THEN 1 WHEN 'important' THEN 2 ELSE 3 END")
             ->orderByDesc('generated_at')
-            ->limit(200);
-
-        $status = $request->input('status', 'open');
-        if ($status !== 'all') {
-            $query->where('status', $status);
-        }
-        $severity = $request->input('severity');
-        if ($severity !== null && $severity !== '') {
+            ->orderByDesc('id');
+        if ($severity !== null) {
             $query->where('severity', $severity);
         }
 
         return view('crm.bi.alerts', [
-            'alerts' => $query->get(),
+            'alerts' => $query->paginate($perPage)->withQueryString(),
+            'counts' => $counts,
             'status' => $status,
             'severity' => $severity,
+            'search' => $search,
+            'perPage' => $perPage,
             'canAssign' => $user->hasPermission('crm.activity.assign'),
         ]);
     }
