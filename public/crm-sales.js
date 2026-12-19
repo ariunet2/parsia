@@ -89,6 +89,15 @@
         syncStages();
     });
 
+    document.querySelectorAll('[data-open-dialog]').forEach((button) => {
+        button.addEventListener('click', () => document.getElementById(button.dataset.openDialog)?.showModal());
+    });
+    document.querySelectorAll('dialog.pp-dialog').forEach((dialog) => {
+        dialog.querySelectorAll('[data-close-dialog]').forEach((button) => button.addEventListener('click', () => dialog.close()));
+        dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+        if (dialog.hasAttribute('data-open-on-load')) dialog.showModal();
+    });
+
     let draggedCard = null;
     document.querySelectorAll('[data-opportunity-card]').forEach((card) => {
         if (!card.querySelector('[data-move-form]')) return;

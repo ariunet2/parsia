@@ -86,3 +86,97 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     .pipeline-column { transition: none; }
     .kanban-board { scroll-behavior: auto; }
 }
+
+/* ===== Sales board redesign (desktop, single screen) ===== */
+body:has(.pp) { overflow: hidden; }
+body:has(.pp) .crm-shell { display: flex; flex-direction: column; height: 100vh; min-height: 0; overflow: hidden; }
+body:has(.pp) .crm-main { flex: 1; min-height: 0; max-width: none; width: 100%; padding: 14px 24px 16px; gap: 12px; overflow: hidden; }
+body:has(.pp) .crm-page-head { display: none; }
+body:has(.pp) .crm-flash { margin: 0; }
+
+.pp { display: flex; flex-direction: column; flex: 1; gap: 12px; min-height: 0; white-space: normal; }
+.pp-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.pp-head h1 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.3; }
+.pp-head p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+.pp-head__actions { display: flex; align-items: center; gap: 8px; }
+
+.pp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 16px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; text-decoration: none; transition: background .15s var(--ease), border-color .15s var(--ease), box-shadow .15s var(--ease); }
+.pp-btn:hover { background: var(--surface-hover); border-color: var(--brand); color: var(--brand-dark); }
+.pp-btn--primary { background: var(--brand); border-color: var(--brand); color: #fff; font-size: 14px; padding-inline: 20px; }
+.pp-btn--primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; box-shadow: 0 4px 12px rgba(15, 123, 85, .22); }
+
+.pp-filters { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-xs); }
+.pp-filter { display: flex; align-items: center; gap: 8px; }
+.pp-filter label { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.pp-filter select { min-width: 9.5rem; min-height: 38px; }
+.pp-metrics { display: flex; align-items: stretch; gap: 8px; margin: 0 auto 0 0; padding: 0; }
+.pp-metric { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 7.5rem; padding: 4px 12px; border-inline-start: 1px solid var(--border); }
+.pp-metric dt { margin: 0; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.pp-metric dd { margin: 0; font-size: 16px; font-weight: 800; white-space: nowrap; }
+.pp-metric dd small { margin-inline-start: 4px; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.pp-metric--good dd { color: var(--success); }
+.pp-metric--warn dd { color: var(--danger); }
+
+.pp .kanban-board { flex: 1; min-height: 0; margin: 0; padding: 0 0 2px; grid-auto-columns: minmax(15.5rem, 1fr); grid-template-rows: minmax(0, 1fr); gap: 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: none; }
+.pp .pipeline-column { --tone: var(--brand); display: flex; flex-direction: column; min-height: 0; max-block-size: none; padding: 0; overflow: hidden; border: 1px solid var(--border); border-block-start: 4px solid var(--tone); border-radius: var(--radius-md); background: var(--surface-subtle); }
+.pp .pipeline-column[data-tone="1"] { --tone: #2f6fd0; }
+.pp .pipeline-column[data-tone="2"] { --tone: #a8630b; }
+.pp .pipeline-column[data-tone="3"] { --tone: #7a45c2; }
+.pp .pipeline-column[data-tone="4"] { --tone: #c2410c; }
+.pp .pipeline-column.is-drop-target { border-color: var(--tone); background: var(--brand-soft); box-shadow: inset 0 0 0 2px var(--tone); }
+.pp .pipeline-column__heading { position: static; display: block; padding: 10px 12px 8px; background: var(--surface); border-block-end: 1px solid var(--border); }
+.pipeline-column__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pp .pipeline-column__heading h2 { margin: 0; font-size: 15px; font-weight: 800; }
+.pipeline-column__sum { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+.pp .badge { min-inline-size: 1.8rem; border-color: var(--tone, var(--border)); background: var(--surface); font-size: 12.5px; font-weight: 800; }
+.pp .badge--won { background: var(--success-bg); color: var(--success); border-color: var(--success); }
+.pp .badge--lost { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+.pp .opportunity-cards { flex: 1; min-height: 0; margin: 0; padding: 10px; gap: 10px; overflow-y: auto; align-content: start; }
+.pp .opportunity-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-xs); cursor: grab; white-space: normal; transition: box-shadow .15s var(--ease), transform .15s var(--ease), border-color .15s var(--ease); }
+.pp .opportunity-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.pp .opportunity-card:active { cursor: grabbing; }
+.opportunity-card__row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.pp .opportunity-card__title { font-size: 14.5px; font-weight: 800; line-height: 1.5; }
+.pp .opportunity-card__products { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.opportunity-card__value { margin: 0; font-size: 17px; font-weight: 800; color: var(--brand-dark); }
+.opportunity-card__value small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.opportunity-card__prob { display: flex; flex-direction: column; gap: 3px; }
+.opportunity-card__bar { display: block; height: 6px; border-radius: 99px; background: var(--brand-soft-2); overflow: hidden; }
+.opportunity-card__bar::after { content: ""; display: block; height: 100%; width: var(--p); border-radius: inherit; background: var(--brand); }
+.opportunity-card__pct { color: var(--muted); font-size: 12px; }
+.pp .opportunity-card__facts { gap: 3px; margin: 2px 0 0; font-size: 12.5px; }
+.pp .opportunity-card__facts dt { color: var(--muted); }
+.pp .opportunity-card__facts .is-overdue dd { color: var(--danger); font-weight: 800; }
+.pp .card-move { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; padding-block-start: 8px; }
+.pp .card-move label { grid-column: auto; flex: none; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.pp .card-move select { min-height: 34px; padding-block: 4px; font-size: 12.5px; }
+.pp .stage-empty { padding: 28px 12px; border: 2px dashed var(--border-strong); border-radius: var(--radius-md); color: var(--muted); font-size: 13px; line-height: 1.9; }
+.pp .stage-empty span { font-size: 12px; color: var(--muted-2); }
+
+/* Dialogs */
+.pp-dialog { width: min(34rem, 92vw); max-height: 88vh; padding: 0; border: 0; border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg); white-space: normal; overflow: hidden; }
+.pp-dialog[open] { display: flex; flex-direction: column; }
+.pp-dialog--wide { width: min(48rem, 94vw); }
+.pp-dialog::backdrop { background: rgba(15, 35, 27, .4); backdrop-filter: blur(2px); }
+.pp-dialog__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-block-end: 1px solid var(--border); background: var(--surface-subtle); }
+.pp-dialog__head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+.pp-dialog__close { width: 36px; height: 36px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); font-size: 15px; cursor: pointer; }
+.pp-dialog__close:hover { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+.pp-dialog__body { padding: 16px 20px 20px; overflow-y: auto; }
+.pp-dialog .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.pp-dialog .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.pp-dialog .field--full, .pp-dialog .fieldset--full { grid-column: 1 / -1; }
+.pp-dialog label, .pp-dialog legend { font-size: 13px; font-weight: 700; }
+.pp-dialog fieldset { margin: 0; padding: 0; border: 0; }
+.pp-dialog .hint, .pp-dialog .muted { color: var(--muted); font-size: 12px; }
+.pp-dialog .form-actions { display: flex; gap: 8px; margin-block-start: 14px; }
+.pp-dialog .sales-form { margin: 0; }
+.pp-dialog button { min-height: 40px; padding: 8px 16px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.pp-dialog button[type="submit"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.pp-dialog .button--quiet { border-color: transparent; background: transparent; }
+.pp-dialog .stage-admin-list > li { background: var(--surface-subtle); }
+.pp-dialog .stage-metrics-table { font-size: 13.5px; }
+.pp-dialog .stage-metrics-table th, .pp-dialog .stage-metrics-table td { white-space: nowrap; }
+.pp-dialog .stage-add, .pp-dialog .pipeline-add { display: flex; align-items: end; gap: 10px; margin-block: 10px; }
+.pp-dialog .stage-add .field, .pp-dialog .pipeline-add .field { flex: 1; }
