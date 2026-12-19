@@ -50,7 +50,7 @@ class CustomerActivityController
                     ->orWhereLike('subject', '%'.$query.'%');
             }))
             ->orderByDesc('occurred_at')->orderByDesc('id')
-            ->simplePaginate(20)->withQueryString();
+            ->paginate(20)->withQueryString();
 
         $now = CarbonImmutable::now(ActivityTime::TIMEZONE);
         $todayStart = $now->startOfDay()->utc();

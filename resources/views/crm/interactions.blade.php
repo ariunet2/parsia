@@ -192,9 +192,7 @@
                 </div>
             @endif
             @include('crm.activity.interaction-table')
-            @if ($interactions->hasPages())
-                <div class="pagination ix-pagination">{{ $interactions->withQueryString()->links() }}</div>
-            @endif
+            @include('crm.activity.interaction-pager')
         </section>
     </div>
 @endsection

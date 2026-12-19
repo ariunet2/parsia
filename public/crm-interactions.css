@@ -43,7 +43,8 @@
 .ix-table tbody tr:hover .ix-again, .ix-again:focus-visible { opacity: 1; }
 .ix-again:hover { color: var(--brand); }
 .ix-empty { padding: 40px 18px; text-align: center; }
-.ix-pagination { padding: 12px 18px; border-top: 1px solid var(--border); }
+.ix-gap { color: var(--muted); padding: 0 2px; }
+.crm-page-link { text-decoration: none; }
 
 @media (max-width: 1180px) {
     .ix-layout { grid-template-columns: minmax(0, 1fr); }
