@@ -876,7 +876,7 @@ textarea:focus {
 /* Filter Bar */
 .crm-filter-bar {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     gap: 10px;
     flex-wrap: wrap;
     padding: 14px 16px;
@@ -884,6 +884,11 @@ textarea:focus {
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-xs);
+}
+
+.crm-filter-bar .crm-btn {
+    margin-inline-start: auto;
+    min-height: 40px;
 }
 
 .crm-filter-search {
