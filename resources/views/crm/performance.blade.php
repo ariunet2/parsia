@@ -111,7 +111,7 @@
 
         <aside class="crm-perf-side">
             <div class="crm-card">
-                <div class="crm-card-head"><h2 class="crm-card-title">ذخیرهٔ تنظیمات</h2></div>
+                <div class="crm-card-head"><h2 class="crm-card-title">ذخیرهٔ گزارش (تصویر ثابت)</h2></div>
                 <form class="crm-card-body crm-perf-save" method="post" action="{{ route('crm.saved-reports.store') }}">
                     @csrf
                     <input type="hidden" name="report_type" value="performance">
@@ -130,7 +130,14 @@
                 <div class="crm-card-head"><h2 class="crm-card-title">گزارش‌های ذخیره‌شده</h2></div>
                 @forelse ($savedReports as $saved)
                     <div class="crm-perf-saved">
-                        <a href="{{ route('crm.saved-reports.open', $saved) }}">{{ $saved->name }}</a>
+                        <a href="{{ route('crm.saved-reports.open', $saved) }}">
+                            {{ $saved->name }}
+                            @if ($saved->snapshot_at)
+                                <small class="crm-page-sub"><x-jalali-date :value="$saved->snapshot_at" /></small>
+                            @else
+                                <small class="crm-page-sub">زنده</small>
+                            @endif
+                        </a>
                         <form method="post" action="{{ route('crm.saved-reports.destroy', $saved) }}">
                             @csrf
                             @method('delete')
@@ -141,6 +148,19 @@
                     <div class="crm-card-body"><span class="crm-page-sub">هنوز گزارشی ذخیره نشده است.</span></div>
                 @endforelse
             </div>
+            @if ($sharedReports->isNotEmpty())
+                <div class="crm-card">
+                    <div class="crm-card-head"><h2 class="crm-card-title">به اشتراک گذاشته‌شده با من</h2></div>
+                    @foreach ($sharedReports as $shared)
+                        <div class="crm-perf-saved">
+                            <a href="{{ route('crm.saved-reports.show', $shared) }}">
+                                {{ $shared->name }}
+                                <small class="crm-page-sub">از {{ $shared->user?->name }}</small>
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </aside>
     </div>
 @endsection

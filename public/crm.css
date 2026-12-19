@@ -1634,3 +1634,16 @@ textarea:focus {
     .crm-perf-layout { grid-template-columns: 1fr; }
     .crm-perf-side { position: static; }
 }
+
+/* Saved report snapshot */
+.crm-sr-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.crm-sr-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.crm-sr-check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.crm-sr-single { grid-template-columns: 1fr; }
+.crm-sr-print-title { display: none; }
+.crm-perf-saved a { display: flex; flex-direction: column; gap: 2px; }
+@media print {
+    .crm-no-print { display: none !important; }
+    .crm-sr-print-title { display: block; font-size: 18px; margin-bottom: 12px; }
+    .crm-perf-layout { grid-template-columns: 1fr; }
+}

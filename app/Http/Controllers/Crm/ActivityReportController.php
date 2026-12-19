@@ -161,6 +161,9 @@ class ActivityReportController
         ];
 
         $savedReports = SavedReport::query()->where('user_id', $user->id)->latest('updated_at')->get();
-        return view('crm.performance', compact('experts', 'suggestedTargets', 'isManager', 'savedReports', 'filters', 'savedReport', 'filterExperts', 'sort', 'dir', 'totals'));
+        $sharedReports = SavedReport::query()->whereNotNull('snapshot')
+            ->whereHas('sharedWith', fn ($q) => $q->whereKey($user->id))
+            ->with('user:id,name')->latest('snapshot_at')->get();
+        return view('crm.performance', compact('sharedReports', 'experts', 'suggestedTargets', 'isManager', 'savedReports', 'filters', 'savedReport', 'filterExperts', 'sort', 'dir', 'totals'));
     }
 }

@@ -88,6 +88,12 @@ Route::prefix('crm')->group(function () {
         Route::post('/bi/campaigns', [CampaignController::class, 'store'])->name('bi.campaigns.store');
         Route::get('/bi/campaigns/{campaign}', [CampaignController::class, 'show'])->name('bi.campaigns.show');
         Route::post('/bi/saved-reports', [SavedReportController::class, 'store'])->name('saved-reports.store');
+        Route::get('/bi/saved-reports/shared/{token}', [SavedReportController::class, 'showShared'])->name('saved-reports.shared');
+        Route::get('/bi/saved-reports/{savedReport}', [SavedReportController::class, 'show'])->name('saved-reports.show');
+        Route::get('/bi/saved-reports/{savedReport}/export', [SavedReportController::class, 'export'])->name('saved-reports.export');
+        Route::post('/bi/saved-reports/{savedReport}/share', [SavedReportController::class, 'share'])->name('saved-reports.share');
+        Route::post('/bi/saved-reports/{savedReport}/link', [SavedReportController::class, 'createLink'])->name('saved-reports.link.create');
+        Route::delete('/bi/saved-reports/{savedReport}/link', [SavedReportController::class, 'revokeLink'])->name('saved-reports.link.revoke');
         Route::get('/bi/saved-reports/{savedReport}/open', [SavedReportController::class, 'open'])->name('saved-reports.open');
         Route::delete('/bi/saved-reports/{savedReport}', [SavedReportController::class, 'destroy'])->name('saved-reports.destroy');
         Route::get('/performance', [ActivityReportController::class, 'performance'])->name('performance.index');
