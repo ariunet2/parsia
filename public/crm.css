@@ -1683,3 +1683,6 @@ textarea:focus {
 .crm-set-links a:hover { background: var(--surface-hover); color: var(--brand-dark); }
 .crm-set-errors { margin: 0 0 4px; }
 @media (max-width: 1100px) { .crm-set-layout { grid-template-columns: 1fr; } .crm-set-side { position: static; } }
+.crm-set-layout { grid-template-columns: 360px minmax(0, 1fr); }
+.crm-set-side { order: -1; }
+@media (max-width: 1100px) { .crm-set-layout { grid-template-columns: 1fr; } }
