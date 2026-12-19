@@ -292,3 +292,45 @@ body:has(.pp) .crm-flash { margin: 0; }
 .pd-step p { margin: 2px 0; color: var(--ink-2); font-size: 13px; }
 .pd-step p.muted { color: var(--muted); font-size: 12.5px; }
 @media (max-width: 1100px) { .pd-layout { grid-template-columns: 1fr; } .pd-side { position: static; } .pd-kpis { grid-template-columns: 1fr 1fr; } .pd-head { flex-direction: column; align-items: flex-start; } }
+
+/* ===== Opportunity edit form redesign (detail page only; dialog keeps its own layout) ===== */
+.form-section, .form-section__body { display: contents; }
+.form-section__title { display: none; }
+
+.pd .sales-form { margin: 0; }
+.pd .sales-form .form-grid { display: flex; flex-direction: column; gap: 14px; }
+.pd .form-section { display: block; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-subtle); }
+.pd .form-section__title { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; font-weight: 800; color: var(--brand-dark); }
+.pd .form-section__title::before { content: ""; inline-size: 4px; block-size: 16px; border-radius: 4px; background: var(--brand); }
+.pd .form-section__body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.pd .form-section__body--one { grid-template-columns: 1fr; }
+.pd .field { display: flex; flex-direction: column; gap: 6px; min-inline-size: 0; }
+.pd .field[hidden] { display: none; }
+.pd .field--full { grid-column: 1 / -1; }
+.pd .field label, .pd .fieldset legend { color: var(--ink-2); font-size: 13px; font-weight: 700; }
+.pd .field label .muted { color: var(--muted); font-size: 12px; font-weight: 500; }
+.pd .field input:not([type="hidden"]), .pd .field select, .pd .field textarea, .pd .product-row input { inline-size: 100%; min-block-size: 42px; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; transition: border-color .15s var(--ease), box-shadow .15s var(--ease); }
+.pd .field textarea { min-block-size: 110px; line-height: 1.8; resize: vertical; }
+.pd .field input:focus, .pd .field select:focus, .pd .field textarea:focus, .pd .product-row input:focus { outline: 0; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-ring); }
+.pd .hint { color: var(--muted); font-size: 12px; }
+.pd .field-error { color: var(--danger); font-size: 12.5px; font-weight: 700; }
+.pd .errors { margin-block-end: 14px; padding: 12px 14px; border: 1px solid var(--danger); border-radius: var(--radius-sm); background: var(--danger-bg); }
+.pd .input-unit { position: relative; display: flex; align-items: center; }
+.pd .input-unit input { padding-inline-end: 56px; }
+.pd .input-unit__suffix { position: absolute; inset-inline-end: 12px; color: var(--muted); font-size: 12.5px; font-weight: 700; pointer-events: none; }
+.pd .fieldset { margin: 0; padding: 0; border: 0; }
+.pd .fieldset legend { padding: 0; margin-block-end: 8px; }
+.pd .product-fields { display: grid; gap: 8px; margin: 0 0 10px; }
+.pd .product-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.pd .button--quiet { min-block-size: 42px; padding: 0 14px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--danger); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.pd .button--quiet:hover { background: var(--danger-bg); }
+.pd .button--secondary { padding: 8px 16px; border: 1px dashed var(--brand); border-radius: var(--radius-sm); background: var(--brand-soft); color: var(--brand-dark); font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; transition: background .15s var(--ease); }
+.pd .button--secondary:hover { background: var(--brand-soft-2); }
+.pd .form-section .field > label[for="opportunity-notes"], .pd .form-section .fieldset > legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pd .form-actions { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: flex-start; gap: 10px; margin: 16px -20px -18px; padding: 14px 20px; border-block-start: 1px solid var(--border); background: rgba(255, 255, 255, .92); backdrop-filter: blur(6px); }
+.pd .form-actions button[type="submit"] { min-block-size: 42px; padding: 8px 28px; border: 1px solid var(--brand); border-radius: var(--radius-sm); background: var(--brand); color: #fff; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; transition: background .15s var(--ease), box-shadow .15s var(--ease); }
+.pd .form-actions button[type="submit"]:hover { background: var(--brand-hover); box-shadow: 0 4px 12px var(--brand-ring); }
+.pd .form-actions button[disabled] { opacity: .55; cursor: not-allowed; }
+.pd .form-actions .button-link { display: inline-flex; align-items: center; min-block-size: 42px; padding: 8px 20px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+.pd .form-actions .button-link:hover { border-color: var(--brand); color: var(--brand-dark); }
+@media (max-width: 800px) { .pd .form-section__body { grid-template-columns: 1fr; } }

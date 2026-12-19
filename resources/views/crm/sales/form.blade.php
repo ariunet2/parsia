@@ -17,6 +17,7 @@
         </div>
     @endif
     <div class="form-grid">
+        <section class="form-section"><h3 class="form-section__title">اطلاعات اصلی</h3><div class="form-section__body">
         <div class="field">
             <label for="opportunity-customer">مشتری</label>
             <select id="opportunity-customer" name="customer_id" required @if ($customers->isEmpty()) disabled @endif>
@@ -58,19 +59,29 @@
                 @error('assigned_to')<span class="field-error">{{ $message }}</span>@enderror
             </div>
         @endif
+        </div></section>
+        <section class="form-section"><h3 class="form-section__title">ارزش و پیگیری</h3><div class="form-section__body">
         <div class="field">
             @php($organization = app(\App\Crm\Administration\OrganizationSettings::class))
             @php($currency = old('value_currency', $organization->get()['currency']))
             <input type="hidden" name="value_currency" value="{{ $currency }}">
             <label for="opportunity-value">ارزش احتمالی ({{ $currency === 'rial' ? 'ریال' : 'تومان' }})</label>
-            <input id="opportunity-value" name="value" type="number" min="0" step="0.01" inputmode="decimal" value="{{ old('value', $organization->displayAmount($opportunity?->value)) }}" required>
+            <div class="input-unit"><input id="opportunity-value" name="value" type="number" min="0" step="0.01" inputmode="decimal" value="{{ old('value', $organization->displayAmount($opportunity?->value)) }}" required><span class="input-unit__suffix" aria-hidden="true">{{ $currency === 'rial' ? 'ریال' : 'تومان' }}</span></div>
             @error('value')<span class="field-error">{{ $message }}</span>@enderror
         </div>
         <div class="field">
             <label for="opportunity-probability">احتمال موفقیت (درصد)</label>
-            <input id="opportunity-probability" name="probability" type="number" min="0" max="100" step="1" inputmode="numeric" value="{{ old('probability', $opportunity?->probability ?? 25) }}" required>
+            <div class="input-unit"><input id="opportunity-probability" name="probability" type="number" min="0" max="100" step="1" inputmode="numeric" value="{{ old('probability', $opportunity?->probability ?? 25) }}" required><span class="input-unit__suffix" aria-hidden="true">٪</span></div>
             @error('probability')<span class="field-error">{{ $message }}</span>@enderror
         </div>
+        <div class="field">
+            <label for="opportunity-follow-up">موعد پیگیری</label>
+            <input id="opportunity-follow-up" name="follow_up_at" type="text" dir="ltr" maxlength="16" placeholder="۱۴۰۵/۰۹/۲۴ ۱۴:۳۰" aria-describedby="opportunity-follow-up-hint" value="{{ old('follow_up_at', $opportunity?->follow_up_at ? \App\Crm\Activity\ActivityTime::format($opportunity->follow_up_at) : '') }}">
+            <span class="hint" id="opportunity-follow-up-hint">تاریخ شمسی و ساعت ۲۴ ساعته به وقت تهران.</span>
+            @error('follow_up_at')<span class="field-error">{{ $message }}</span>@enderror
+        </div>
+        </div></section>
+        <section class="form-section"><h3 class="form-section__title">محصولات مورد تقاضا</h3><div class="form-section__body form-section__body--one">
         <fieldset class="fieldset field--full">
             <legend>محصولات مورد تقاضا</legend>
             <div class="product-fields" data-product-fields>
@@ -82,16 +93,12 @@
                     </div>
                 @endforeach
             </div>
-            <button class="button--secondary" type="button" data-add-product>افزودن محصول</button>
+            <button class="button--secondary" type="button" data-add-product>+ افزودن محصول</button>
             @error('products')<span class="field-error">{{ $message }}</span>@enderror
         </fieldset>
-        <div class="field">
-            <label for="opportunity-follow-up">موعد پیگیری</label>
-            <input id="opportunity-follow-up" name="follow_up_at" type="text" dir="ltr" maxlength="16" placeholder="۱۴۰۵/۰۹/۲۴ ۱۴:۳۰" aria-describedby="opportunity-follow-up-hint" value="{{ old('follow_up_at', $opportunity?->follow_up_at ? \App\Crm\Activity\ActivityTime::format($opportunity->follow_up_at) : '') }}">
-            <span class="hint" id="opportunity-follow-up-hint">تاریخ شمسی و ساعت ۲۴ ساعته به وقت تهران.</span>
-            @error('follow_up_at')<span class="field-error">{{ $message }}</span>@enderror
-        </div>
+        </div></section>
         @unless ($isCreate)
+        <section class="form-section"><h3 class="form-section__title">وضعیت و نتیجه</h3><div class="form-section__body">
             <div class="field">
                 <label for="opportunity-status">وضعیت</label>
                 <select id="opportunity-status" name="status" data-opportunity-status>
@@ -111,12 +118,15 @@
                 <textarea id="opportunity-loss-reason" name="loss_reason" maxlength="2000">{{ old('loss_reason', $opportunity->loss_reason) }}</textarea>
                 @error('loss_reason')<span class="field-error">{{ $message }}</span>@enderror
             </div>
+        </div></section>
         @endunless
+        <section class="form-section"><h3 class="form-section__title">توضیحات مذاکره</h3><div class="form-section__body form-section__body--one">
         <div class="field field--full">
             <label for="opportunity-notes">توضیحات مذاکره</label>
             <textarea id="opportunity-notes" name="notes" maxlength="5000">{{ old('notes', $opportunity?->notes) }}</textarea>
             @error('notes')<span class="field-error">{{ $message }}</span>@enderror
         </div>
+        </div></section>
     </div>
     <div class="form-actions">
         <button type="submit" @if ($customers->isEmpty()) disabled @endif>{{ $isCreate ? 'ثبت فرصت' : 'ذخیرهٔ تغییرات' }}</button>
