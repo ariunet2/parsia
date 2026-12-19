@@ -29,6 +29,8 @@ class SalesPipelineController
             abort_unless($request->user()->hasPermission('crm.pipeline.manage'), 404);
 
             return view('crm.sales.board', [
+                'showAll' => false,
+                'boards' => collect(),
                 'pipelines' => $pipelines,
                 'pipeline' => null,
                 'stages' => collect(),
@@ -50,10 +52,11 @@ class SalesPipelineController
         }
 
         $pipelineId = $request->query('pipeline_id');
-        if ($pipelineId !== null && (! is_string($pipelineId) || ! ctype_digit($pipelineId))) {
+        $showAll = $pipelineId === 'all';
+        if (! $showAll && $pipelineId !== null && (! is_string($pipelineId) || ! ctype_digit($pipelineId))) {
             throw ValidationException::withMessages(['pipeline_id' => 'لطفاً قیف فروش معتبری انتخاب کنید.']);
         }
-        $pipeline = $pipelineId === null
+        $pipeline = ($pipelineId === null || $showAll)
             ? $pipelines->first()
             : $pipelines->firstWhere('id', (int) $pipelineId);
         abort_if($pipeline === null, 404);
@@ -61,7 +64,7 @@ class SalesPipelineController
         $filters = $this->boardFilters($request);
         $visibleCustomerIds = Customer::query()->visibleTo($request->user())->select('id');
         $base = SalesOpportunity::query()
-            ->whereHas('stage', fn (Builder $stages) => $stages->where('sales_pipeline_id', $pipeline->id))
+            ->when(! $showAll, fn (Builder $query) => $query->whereHas('stage', fn (Builder $stages) => $stages->where('sales_pipeline_id', $pipeline->id)))
             ->whereIn('customer_id', $visibleCustomerIds);
         if ($filters['assigned_user_id'] !== null) {
             $base->where('assigned_to', $filters['assigned_user_id']);
@@ -88,12 +91,23 @@ class SalesPipelineController
             $stage->setRelation('opportunities', $opportunitiesByStage->get($stage->id, collect()));
         });
 
+        $boards = $showAll
+            ? $pipelines->map(fn (SalesPipeline $each) => [
+                'pipeline' => $each,
+                'stages' => $each->stages()->get()->each(function (SalesStage $stage) use ($opportunitiesByStage): void {
+                    $stage->setRelation('opportunities', $opportunitiesByStage->get($stage->id, collect()));
+                }),
+            ])
+            : collect();
+
         $assignees = $request->user()->hasPermission('crm.activity.assign')
             ? $this->eligibleSalesUsers()->get(['id', 'name'])
             : collect();
         $customers = Customer::query()->visibleTo($request->user())->orderBy('display_name')->get(['id', 'display_name']);
 
         return view('crm.sales.board', [
+            'showAll' => $showAll,
+            'boards' => $boards,
             'pipelines' => $pipelines,
             'pipeline' => $pipeline,
             'stages' => $stages,
@@ -352,6 +366,11 @@ class SalesPipelineController
             abort_unless($locked->status === 'open', 422);
             $this->recordStageTransition($locked, $destination, $request->user());
         });
+
+        $previous = url()->previous();
+        if (str_starts_with($previous, route('crm.pipeline.index'))) {
+            return redirect()->to($previous)->with('status', 'opportunity-moved');
+        }
 
         return redirect()->route('crm.opportunities.show', $opportunity)->with('status', 'opportunity-moved');
     }

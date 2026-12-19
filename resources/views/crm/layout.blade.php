@@ -50,7 +50,7 @@
 
         <main class="crm-main">
             @if (session('status'))
-                @php($flashMessage = ['interaction-recorded' => 'تعامل ثبت شد.', 'follow-up-created' => 'پیگیری ثبت شد.', 'follow-up-completed' => 'پیگیری تکمیل شد.'][session('status')] ?? session('status'))
+                @php($flashMessage = ['interaction-recorded' => 'تعامل ثبت شد.', 'follow-up-created' => 'پیگیری ثبت شد.', 'follow-up-completed' => 'پیگیری تکمیل شد.', 'opportunity-moved' => 'فرصت به مرحلهٔ جدید منتقل شد.'][session('status')] ?? session('status'))
                 <div class="crm-flash" role="status">
                     <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#check-circle"></use></svg>
                     {{ $flashMessage }}
