@@ -147,10 +147,19 @@ class CustomerActivityController
         }
 
         $followUps = $followUpsQuery->orderByRaw('CASE WHEN completed_at IS NULL THEN 0 ELSE 1 END')
-            ->orderBy('due_at')->orderBy('id')->simplePaginate(20)->withQueryString();
+            ->orderBy('due_at')->orderBy('id')->paginate(20)->withQueryString();
         $followUps->getCollection()->each(fn (CustomerFollowUp $item) => $item->setAttribute('can_complete', Gate::allows('complete', $item)));
 
-        return view('crm.follow-ups', compact('followUps', 'status', 'query', 'assignees', 'assigneeId', 'kind'));
+        $visible = fn (): Builder => ActivityReport::followUpsVisibleTo($request->user());
+        $weekStart = CarbonImmutable::now(ActivityTime::TIMEZONE)->subDays(6)->startOfDay()->utc();
+        $stats = [
+            'overdue' => ActivityReport::applyStatus($visible(), 'overdue')->count(),
+            'today' => ActivityReport::applyStatus($visible(), 'today')->count(),
+            'open' => ActivityReport::applyStatus($visible(), 'open')->count(),
+            'done_week' => ActivityReport::applyStatus($visible(), 'completed')->where('completed_at', '>=', $weekStart)->count(),
+        ];
+
+        return view('crm.follow-ups', compact('followUps', 'status', 'query', 'assignees', 'assigneeId', 'kind', 'stats'));
     }
 
     public function storeInteraction(StoreInteractionRequest $request, Customer $customer): RedirectResponse

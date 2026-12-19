@@ -7,6 +7,11 @@
         <link rel="stylesheet" href="{{ url('crm-interactions.css') }}">
         <script src="{{ url('crm-interactions.js') }}" defer></script>
     @endif
+    @if (request()->routeIs('crm.follow-ups.*'))
+        <link rel="stylesheet" href="{{ url('crm-interactions.css') }}">
+        <link rel="stylesheet" href="{{ url('crm-follow-ups.css') }}">
+        <script src="{{ url('crm-follow-ups.js') }}" defer></script>
+    @endif
     @if (request()->routeIs('crm.pipeline.*', 'crm.opportunities.*'))
         <link rel="stylesheet" href="{{ url('crm-sales.css') }}">
         <script src="{{ url('crm-sales.js') }}" defer></script>
