@@ -147,24 +147,50 @@
         <section class="crm-card ix-list" aria-label="فهرست تعامل‌ها">
             <div class="crm-card-head">
                 <h2 class="crm-card-title">سوابق ثبت‌شده</h2>
-                <form method="GET" action="{{ route('crm.interactions.index') }}" class="ix-filters" id="ix-filters">
-                    <input class="crm-input" name="q" type="search" value="{{ $query }}" placeholder="جست‌وجوی مشتری یا موضوع" aria-label="جست‌وجو">
-                    <select class="crm-select" name="type" aria-label="نوع ارتباط">
-                        <option value="">همهٔ انواع</option>
+                @if ($filtersActive)<span class="crm-page-sub">نتیجهٔ فیلتر‌شده</span>@endif
+            </div>
+            <form method="GET" action="{{ route('crm.interactions.index') }}" class="ix-toolbar" id="ix-filters" role="search">
+                <div class="ix-tool ix-tool--search">
+                    <label class="crm-label" for="ix-q">جست‌وجو</label>
+                    <div class="ix-search">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        <input class="crm-input" id="ix-q" name="q" type="search" value="{{ $query }}" placeholder="نام مشتری یا موضوع…">
+                    </div>
+                </div>
+                <div class="ix-tool">
+                    <label class="crm-label" for="ix-f-type">نوع ارتباط</label>
+                    <select class="crm-select" id="ix-f-type" name="type">
+                        <option value="">همه</option>
                         @foreach (\App\Crm\Activity\ActivityLabels::TYPES as $value => $label)
                             <option value="{{ $value }}" @selected($type === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
-                    <select class="crm-select" name="outcome" aria-label="نتیجه">
-                        <option value="">همهٔ نتیجه‌ها</option>
+                </div>
+                <div class="ix-tool">
+                    <label class="crm-label" for="ix-f-outcome">نتیجه</label>
+                    <select class="crm-select" id="ix-f-outcome" name="outcome">
+                        <option value="">همه</option>
                         @foreach (\App\Crm\Activity\ActivityLabels::OUTCOMES as $value => $label)
                             <option value="{{ $value }}" @selected($outcome === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
-                    <button type="submit" class="crm-btn crm-btn-soft crm-btn-sm">اعمال</button>
-                    @if ($filtersActive)<a class="crm-btn crm-btn-ghost crm-btn-sm" href="{{ route('crm.interactions.index') }}">پاک کردن</a>@endif
-                </form>
-            </div>
+                </div>
+                <div class="ix-tool ix-tool--btn">
+                    <button type="submit" class="crm-btn crm-btn-primary crm-btn-sm">جست‌وجو</button>
+                </div>
+            </form>
+            @if ($filtersActive)
+                @php
+                    $base = array_filter(['q' => $query, 'type' => $type, 'outcome' => $outcome], fn ($v) => $v !== null && $v !== '');
+                @endphp
+                <div class="ix-active" aria-label="فیلترهای فعال">
+                    <span class="ix-active__title">فیلترهای فعال:</span>
+                    @if ($query !== '')<a class="ix-tag" href="{{ route('crm.interactions.index', array_diff_key($base, ['q' => 1])) }}">«{{ $query }}» <b aria-hidden="true">×</b><span class="sr-only">حذف</span></a>@endif
+                    @if ($type !== null)<a class="ix-tag" href="{{ route('crm.interactions.index', array_diff_key($base, ['type' => 1])) }}">{{ \App\Crm\Activity\ActivityLabels::TYPES[$type] }} <b aria-hidden="true">×</b><span class="sr-only">حذف</span></a>@endif
+                    @if ($outcome !== null)<a class="ix-tag" href="{{ route('crm.interactions.index', array_diff_key($base, ['outcome' => 1])) }}">{{ \App\Crm\Activity\ActivityLabels::OUTCOMES[$outcome] }} <b aria-hidden="true">×</b><span class="sr-only">حذف</span></a>@endif
+                    <a class="ix-clear" href="{{ route('crm.interactions.index') }}">پاک کردن همه</a>
+                </div>
+            @endif
             @include('crm.activity.interaction-table')
             @if ($interactions->hasPages())
                 <div class="pagination ix-pagination">{{ $interactions->withQueryString()->links() }}</div>
