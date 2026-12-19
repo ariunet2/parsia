@@ -24,7 +24,7 @@ final class InactiveCampaigns
      *
      * @param list<int> $customerIds
      */
-    public function create(User $creator, string $title, array $customerIds, Carbon $dueOn, int $measureDays, ?string $notes = null): CustomerCampaign
+    public function create(User $creator, string $title, array $customerIds, Carbon $dueOn, int $measureDays, ?string $notes = null, string $priority = 'important', ?int $assigneeId = null, ?string $dueTime = null): CustomerCampaign
     {
         $customerIds = array_values(array_unique(array_map('intval', $customerIds)));
         if ($customerIds === []) {
@@ -35,9 +35,10 @@ final class InactiveCampaigns
             throw new RuntimeException('یکی از مشتریان انتخاب‌شده در محدودهٔ دسترس شما نیست.');
         }
 
-        $dueAt = $dueOn->copy()->setTime(9, 0)->utc();
+        [$hour, $minute] = $dueTime !== null && preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/', $dueTime, $m) ? [(int) $m[1], (int) $m[2]] : [9, 0];
+        $dueAt = $dueOn->copy()->setTime($hour, $minute)->utc();
 
-        return DB::transaction(function () use ($creator, $title, $customerIds, $measureDays, $notes, $customers, $dueAt): CustomerCampaign {
+        return DB::transaction(function () use ($creator, $title, $customerIds, $measureDays, $notes, $customers, $dueAt, $priority, $assigneeId): CustomerCampaign {
             $campaign = CustomerCampaign::create([
                 'title' => $title,
                 'created_by' => $creator->id,
@@ -49,11 +50,11 @@ final class InactiveCampaigns
             foreach ($customers as $customer) {
                 $followUp = CustomerFollowUp::create([
                     'customer_id' => $customer->id,
-                    'assigned_user_id' => $customer->assigned_user_id ?? $creator->id,
+                    'assigned_user_id' => $assigneeId ?? $customer->assigned_user_id ?? $creator->id,
                     'title' => $title,
                     'kind' => 'phone',
                     'due_at' => $dueAt,
-                    'priority' => 'important',
+                    'priority' => $priority,
                 ]);
                 CustomerCampaignTarget::create([
                     'customer_campaign_id' => $campaign->id,

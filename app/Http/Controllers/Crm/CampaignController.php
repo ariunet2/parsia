@@ -29,6 +29,9 @@ class CampaignController
             'due_on' => ['required', 'date', 'after_or_equal:today'],
             'measure_days' => ['nullable', 'integer', 'between:7,365'],
             'notes' => ['nullable', 'string', 'max:5000'],
+            'priority' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Crm\Activity\ActivityLabels::PRIORITIES))],
+            'assigned_user_id' => ['nullable', 'integer'],
+            'due_time' => ['nullable', 'date_format:H:i'],
         ], [
             'title.required' => 'عنوان کمپین الزامی است.',
             'customer_ids.required' => 'فهرست مشتریان الزامی است.',
@@ -37,6 +40,11 @@ class CampaignController
             'due_on.after_or_equal' => 'تاریخ تماس نمی‌تواند در گذشته باشد.',
         ]);
 
+        $assigneeId = isset($data['assigned_user_id']) ? (int) $data['assigned_user_id'] : null;
+        if ($assigneeId !== null) {
+            abort_unless(\App\Crm\Activity\ActivityReport::eligibleSalesUsersQuery()->whereKey($assigneeId)->exists(), 422);
+        }
+
         $campaign = $campaigns->create(
             $user,
             $data['title'],
@@ -44,6 +52,9 @@ class CampaignController
             Carbon::parse($data['due_on']),
             (int) ($data['measure_days'] ?? 30),
             $data['notes'] ?? null,
+            $data['priority'] ?? 'important',
+            $assigneeId,
+            $data['due_time'] ?? null,
         );
 
         if (! $request->expectsJson()) {

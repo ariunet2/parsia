@@ -104,6 +104,7 @@ Route::prefix('crm')->group(function () {
         Route::get('/bi/rfm-view', [BiPageController::class, 'rfm'])->name('bi.rfm');
         Route::get('/bi/alerts-view', [BiPageController::class, 'alerts'])->name('bi.alerts');
         Route::get('/bi/campaigns-view', [BiPageController::class, 'campaigns'])->name('bi.campaigns');
+        Route::get('/bi/campaigns-view/audience', [BiPageController::class, 'campaignAudience'])->name('bi.campaigns.audience');
         Route::get('/bi/campaigns-view/{campaign}', [BiPageController::class, 'campaignShow'])->name('bi.campaigns.view');
         
         // Report Builder Routes

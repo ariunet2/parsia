@@ -1657,3 +1657,15 @@ textarea:focus {
 .crm-camp-layout { grid-template-columns: 340px minmax(0, 1fr); }
 .crm-camp-layout .crm-perf-side { order: -1; }
 @media (max-width: 1100px) { .crm-camp-layout { grid-template-columns: 1fr; } }
+
+/* Campaign targeting */
+.crm-camp-layout { grid-template-columns: 460px minmax(0, 1fr); }
+.crm-camp-box { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.crm-camp-box legend { font-size: 13px; font-weight: 800; color: var(--brand-dark); padding: 0 6px; }
+.crm-camp-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.crm-camp-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.crm-camp-list { max-height: 320px; }
+.crm-camp-item { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); cursor: pointer; }
+.crm-camp-item:last-child { border-bottom: 0; }
+.crm-camp-item small { grid-column: 2; color: var(--muted); font-size: 11.5px; }
+.crm-camp-name { font-size: 13px; font-weight: 600; }

@@ -184,10 +184,33 @@ class BiPageController
             'perPage' => $perPage,
             'today' => $today,
             'canAssign' => $canAssign,
-            'customers' => $canAssign
-                ? \App\Models\Customer::query()->visibleTo($user)->orderBy('display_name')->limit(500)->get(['id', 'display_name'])
+            'agents' => $canAssign ? \App\Crm\Activity\ActivityReport::eligibleSalesUsersQuery()->orderBy('name')->get(['id', 'name']) : collect(),
+            'provinces' => $canAssign
+                ? \App\Models\Customer::query()->visibleTo($user)->whereNotNull('province')->where('province', '!=', '')
+                    ->distinct()->orderBy('province')->pluck('province')
                 : collect(),
         ]);
+    }
+
+    public function campaignAudience(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $user = $this->authorized($request);
+        abort_unless($user->hasPermission('crm.activity.assign'), 403);
+
+        $criteria = $request->validate([
+            'q' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'province' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'assigned_user_id' => ['sometimes', 'nullable', 'integer'],
+            'purchase' => ['sometimes', 'nullable', 'in:any,has,never'],
+            'inactive_days' => ['sometimes', 'nullable', 'integer', 'between:1,3650'],
+            'min_sales' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+            'max_sales' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+            'min_invoices' => ['sometimes', 'nullable', 'integer', 'between:1,100000'],
+            'exclude_campaign_days' => ['sometimes', 'nullable', 'integer', 'between:1,365'],
+            'no_open_followup' => ['sometimes', 'nullable', 'boolean'],
+        ]);
+
+        return response()->json((new \App\Crm\Campaigns\AudienceBuilder)->find($user, $criteria));
     }
 
     public function campaignShow(Request $request, CustomerCampaign $campaign): View
