@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Crm;
 
-use App\Models\CrmFollowUpNotification;
+use App\Models\CrmReportNotice;
 use App\Models\CustomerFollowUp;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,7 +36,13 @@ class FollowUpNotificationController
             ->paginate(20)
             ->withQueryString();
 
-        return view('crm.notifications', compact('notifications', 'status'));
+        $reportNotices = CrmReportNotice::query()
+            ->where('user_id', $user->id)
+            ->latest('notified_at')
+            ->limit(20)
+            ->get();
+
+        return view('crm.notifications', compact('notifications', 'status', 'reportNotices'));
     }
 
     public function update(Request $request, CrmFollowUpNotification $notification): RedirectResponse

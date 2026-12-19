@@ -17,7 +17,16 @@
         </nav>
     </section>
 
-    <section class="panel" aria-label="فهرست اعلان‌ها">
+    <section class="panel" aria-label="گزارش‌های آماده">
+        <h2>گزارش‌های آماده</h2>
+        @forelse ($reportNotices ?? [] as $notice)
+            <p>
+                <a href="{{ route('crm.reports.show', $notice->custom_report_id) }}">{{ $notice->title }}</a>
+            </p>
+        @empty
+            <p class="muted">گزارش تازه‌ای اعلام نشده است.</p>
+        @endforelse
+    </section>
         @if ($notifications->isEmpty())
             <p class="muted">در این فیلتر اعلانی وجود ندارد.</p>
         @else

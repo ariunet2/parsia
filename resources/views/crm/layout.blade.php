@@ -231,6 +231,10 @@
                                 <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#megaphone"></use></svg>
                                 کمپین فعال‌سازی
                             </a>
+                            <a class="crm-submenu-link" href="{{ route('crm.bi.ask') }}" @if (request()->routeIs('crm.bi.ask')) aria-current="page" @endif>
+                                <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#file-text"></use></svg>
+                                گزارش‌ساز فارسی
+                            </a>
                             <a class="crm-submenu-link" href="{{ route('crm.reports.index') }}" @if (request()->routeIs('crm.reports.*')) aria-current="page" @endif>
                                 <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#file-text"></use></svg>
                                 گزارش‌ساز سفارشی

@@ -1,10 +1,11 @@
 <?php
 
 use App\Http\Controllers\Crm\ActivityLogController;
+use App\Http\Controllers\Crm\ActivityReportController;
 use App\Http\Controllers\Crm\BiPageController;
 use App\Http\Controllers\Crm\BiReportController;
 use App\Http\Controllers\Crm\CampaignController;
-use App\Http\Controllers\Crm\ActivityReportController;
+use App\Http\Controllers\Crm\AiInquiryController;
 use App\Http\Controllers\Crm\ApiAdministrationController;
 use App\Http\Controllers\Crm\CustomerActivityController;
 use App\Http\Controllers\Crm\CustomerController;
@@ -98,6 +99,10 @@ Route::prefix('crm')->group(function () {
         Route::delete('/bi/saved-reports/{savedReport}', [SavedReportController::class, 'destroy'])->name('saved-reports.destroy');
         Route::get('/performance', [ActivityReportController::class, 'performance'])->name('performance.index');
         Route::get('/bi/overview', [BiPageController::class, 'overview'])->name('bi.overview');
+        Route::get('/bi/ask', [AiInquiryController::class, 'create'])->name('bi.ask');
+        Route::post('/bi/ask', [AiInquiryController::class, 'store'])->name('bi.ask.run');
+        Route::post('/bi/ask/save', [AiInquiryController::class, 'save'])->name('bi.ask.save');
+        Route::post('/bi/ask/follow-ups', [AiInquiryController::class, 'followUps'])->name('bi.ask.follow-ups');
         Route::get('/bi/sales-view', [BiPageController::class, 'sales'])->name('bi.sales');
         Route::get('/bi/purchase-view', [BiPageController::class, 'purchase'])->name('bi.purchase');
         Route::get('/bi/customers-view', [BiPageController::class, 'customers'])->name('bi.customers');
