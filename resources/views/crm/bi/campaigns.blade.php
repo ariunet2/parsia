@@ -24,7 +24,7 @@
         <div class="crm-stat"><div class="crm-stat-top"><span class="crm-stat-label">مجموع مشتریان هدف</span></div><div class="crm-stat-value">{{ BiFormat::number($stats['targets']) }}</div></div>
     </div>
 
-    <div class="crm-perf-layout {{ $canAssign ? '' : 'crm-sr-single' }}">
+    <div class="crm-perf-layout {{ $canAssign ? 'crm-camp-layout' : 'crm-sr-single' }}">
         <div class="crm-card">
             <div class="crm-card-head">
                 <h2 class="crm-card-title">کمپین‌ها</h2>
