@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Crm;
 
 use App\Crm\Activity\ActivityReport;
+use App\Crm\Reporting\BiDashboard;
+use App\Crm\Reporting\DashboardData;
+use App\Crm\Reporting\ReportFilter;
 use App\Models\CustomerFollowUp;
 use App\Models\SavedReport;
 use App\Models\User;
@@ -17,28 +20,27 @@ class ActivityReportController
     {
         abort_unless($request->user()->hasPermission('crm.access'), 403);
 
+        $user = $request->user();
         $canViewActivity = Gate::allows('viewAny', [CustomerFollowUp::class]);
+        $canViewReports = $user->hasPermission('crm.reports.view');
+        $isManager = $user->hasPermission('crm.activity.assign');
+        $dashboard = new DashboardData($user);
+
         $metrics = [];
-        $followUpPreviews = [];
+        $followUpPreviews = ['today' => collect(), 'overdue' => collect()];
+        $recentInteractions = collect();
         $biSummary = null;
-        if ($request->user()->hasPermission('crm.reports.view')) {
-            $biDashboard = (new \App\Crm\Reporting\BiDashboard($request->user()))
-                ->build(\App\Crm\Reporting\ReportFilter::fromArray($request->all()));
-            $biSummary = [
-                'totals' => $biDashboard['totals'],
-                'changes' => $biDashboard['changes'],
-                'customers' => $biDashboard['customers'],
-                'alerts' => $biDashboard['alerts'],
-            ];
-        }
+        $topCustomers = [];
+        $openAlerts = collect();
 
         if ($canViewActivity) {
             $now = Carbon::now('UTC');
-            $followUps = ActivityReport::followUpsVisibleTo($request->user());
+            $followUps = ActivityReport::followUpsVisibleTo($user);
 
             $metrics = [
-                'completedCalls' => ActivityReport::interactionsVisibleTo($request->user())
+                'completedCalls' => ActivityReport::interactionsVisibleTo($user)
                     ->where('type', 'phone')->count(),
+                'totalInteractions' => ActivityReport::interactionsVisibleTo($user)->count(),
                 'plannedCalls' => ActivityReport::applyStatus(clone $followUps, 'scheduled', $now)
                     ->where('kind', 'phone')->count(),
                 'plannedActions' => ActivityReport::applyStatus(clone $followUps, 'scheduled', $now)
@@ -49,15 +51,21 @@ class ActivityReportController
                 'overdue' => ActivityReport::applyStatus(clone $followUps, 'overdue', $now)->count(),
             ];
 
-            foreach (['today', 'overdue'] as $previewStatus) {
-                $previewQuery = ActivityReport::applyStatus(clone $followUps, $previewStatus, $now);
-                $followUpPreviews[$previewStatus] = $previewQuery
-                    ->with(['customer:id,display_name', 'assignedUser:id,name'])
-                    ->orderBy('due_at')->orderBy('id')->limit(5)->get();
-            }
+            $followUpPreviews = $dashboard->followUpPreviews();
+            $recentInteractions = $dashboard->recentInteractions();
         }
 
-        return view('crm.dashboard', compact('canViewActivity', 'metrics', 'followUpPreviews', 'biSummary'));
+        if ($canViewReports) {
+            $filter = ReportFilter::fromArray($request->all());
+            $biSummary = (new BiDashboard($user))->build($filter);
+            $topCustomers = $dashboard->topCustomers($filter);
+            $openAlerts = $dashboard->openAlerts();
+        }
+
+        return view('crm.dashboard', compact(
+            'canViewActivity', 'canViewReports', 'isManager', 'metrics', 'followUpPreviews',
+            'biSummary', 'recentInteractions', 'topCustomers', 'openAlerts',
+        ));
     }
 
     public function performance(Request $request): View
