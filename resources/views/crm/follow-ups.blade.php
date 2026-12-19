@@ -18,7 +18,7 @@
     <div class="fu-page">
     <div class="crm-page-head">
         <div class="crm-page-title-wrap">
-            <h1 class="crm-page-title">وظایف و پیگیری‌ها</h1>
+            <!-- <h1 class="crm-page-title">وظایف و پیگیری‌ها</h1> -->
             <p class="crm-page-sub">برنامه‌ها و نتیجهٔ پیگیری‌های مشتریان؛ پیگیری‌های معوق را اول ببینید و همان‌جا تکمیل کنید.</p>
         </div>
     </div>

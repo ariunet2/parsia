@@ -13,7 +13,7 @@
 
     <div class="crm-page-head">
         <div class="crm-page-title-wrap">
-            <h1 class="crm-page-title">تماس‌ها و مکالمات</h1>
+            <!-- <h1 class="crm-page-title">تماس‌ها و مکالمات</h1> -->
             <p class="crm-page-sub">هر تماس یا مکالمه را همین‌جا در چند ثانیه ثبت کنید.</p>
         </div>
     </div>
@@ -28,7 +28,7 @@
     <div class="ix-layout">
         @if ($quick['customers']->isNotEmpty())
         <aside class="crm-card ix-quick" id="ix-form" aria-labelledby="ix-quick-title">
-            <div class="crm-card-head"><h2 class="crm-card-title" id="ix-quick-title">ثبت سریع تماس</h2><span class="crm-page-sub">Ctrl + Enter برای ثبت</span></div>
+            <div class="crm-card-head"><h2 class="crm-card-title" id="ix-quick-title">ثبت سریع تماس</h2></div>
             <div class="crm-card-body">
                 @if ($formOld && $errors->any())
                     <div class="crm-flash is-error ix-errors" role="alert">

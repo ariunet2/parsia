@@ -1,21 +1,12 @@
-# تیم توسعهٔ Parsia Pro
+﻿# Parsia Pro development team
 
-## مسئولیت مدیر
+The root session is Senior Orchestrator. Delegate product implementation to project workers and own requirements, business intent, allocation, quality gates and reporting. Workers never delegate. See [the runbook](docs/ai/orchestration.md) and [project architecture](docs/ai/architecture.md).
 
-عامل اصلی نیازمندی‌ها را تحلیل می‌کند، معماری و وابستگی‌ها را بررسی می‌کند، وظیفه‌ها و مالکیت فایل‌ها را تعیین می‌کند و کیفیت کد، خطاها، تست‌ها و خروجی نهایی را بررسی و تأیید می‌کند. تصمیم‌های روزمره با مدیر است. تغییر مهم در معماری، فناوری، ساختار اصلی پایگاه داده، امنیت یا وابستگی‌های اصلی نیازمند تأیید کاربر است. برای زمینهٔ پروژه به [معماری](docs/ai/architecture.md) مراجعه کنید.
-
-## ارجاع کار و مالکیت فایل
-
-- کارهای ساده را مدیر یا یک عامل انجام دهد. فقط در صورت نیاز عامل‌های `backend`، `frontend`، `database` یا `testing` را فعال کنید. عامل بیکار کاری انجام نمی‌دهد. ایجاد عامل تودرتو ممنوع است.
-- پیش از ارجاع، شناسهٔ وظیفه، هدف، محدوده، فهرست دقیق فایل‌های مجاز برای تغییر، وابستگی‌ها، معیار پذیرش و تست‌های لازم را مشخص کنید. برای کار فقط‌خواندنی، فهرست فایل‌های مجاز برای تغییر خالی است. اگر فایل دیگری لازم شد، پیش از ویرایش از مدیر بخواهید محدوده را به‌روز کند.
-- همهٔ عامل‌ها در همین Workspace مشترک کار می‌کنند. در هر لحظه هر فایل فقط یک مالک برای ویرایش دارد. کارهای دارای فایل مشترک را به‌ترتیب اجرا کنید و هنگام انتقال مالکیت، عامل قبلی را از ویرایش آن فایل متوقف کنید. عامل `testing` فقط با دستور صریح مدیر و در فایل‌های مجاز می‌تواند کد عملیاتی را تغییر دهد.
-- پیش از شروع، تغییرات موجود در فایل‌های مربوط را بررسی و حفظ کنید. Git Reset، حذف تغییرات کاربر، Force Push و عملیات مخرب نیازمند تأیید کاربر است.
-- مدل جایگزین `gpt-6.2-sol` با سطح `low` فقط برای وظیفه‌ای دشوار و در صورت نیاز واقعی، با انتخاب صریح مدیر استفاده شود. برای آن کار از عامل بومی `default` با مدل و سطح صریح استفاده کنید و مسئولیت نقش، محدوده و مالکیت فایل را در همان ارجاع مشخص کنید. تنظیمات نقش‌های اختصاصی بر انتخاب مدل در زمان ارجاع اولویت دارند. دلیل جایگزینی و هر ناسازگاری را در همان وظیفه گزارش دهید.
-
-## مدیریت زمینه و بررسی تغییرات
-
-- هر ارجاع جدید را با زمینهٔ مستقل و حداقلی آغاز کنید. در صورت وجود گزینهٔ انتقال تاریخچه، آن را غیرفعال کنید (`fork_context = false` یا معادل همان ابزار). اطلاعات متغیر وظیفه را پس از دستورالعمل‌های ثابت قرار دهید. برای اصلاح همان وظیفه، در صورت امکان نشست عامل مربوط را دوباره استفاده کنید.
-- جست‌وجو و مطالعه را به مسیرها و بخش‌های مرتبط محدود کنید. محتوای کامل فایل‌ها را بین عامل‌ها منتقل نکنید. محتوای `.env`، رمزها و سایر اسرار در پیام‌ها، گزارش‌ها و مستندات ثبت نشوند.
-- عامل نتیجه را با فهرست فایل‌های تغییرکرده، نتیجهٔ تست‌های لازم و موانع، کوتاه گزارش دهد. مدیر `git diff` همان محدوده و فایل‌های تازه را بررسی کند. از بازخوانی کل مخزن، گزارش‌های تکراری، لاگ کامل تست بدون نیاز و بررسی مکرر وضعیت عامل پرهیز کنید. پس از بررسی خروجی، نشست تکمیل‌شده را ببندید.
-- دستورالعمل‌های ثابت و ترتیب آن‌ها را برای استفادهٔ مجدد از زمینه و Prompt Caching پایدار نگه دارید. از بازنویسی بی‌دلیل این فایل و بازخوانی فایل‌های بدون تغییر اجتناب کنید. `Cached Input Tokens` را فقط هنگام مشاهدهٔ شمارنده گزارش کنید.
-- از Auto Compaction بومی استفاده کنید. پیش از Compact دستی، در صورت نیاز [Checkpoint](docs/ai/checkpoint.md) را کوتاه به‌روز کنید. پس از فشرده‌سازی از همان وضعیت و تفاوت‌های مرتبط ادامه دهید. قالب و تصمیم‌های تنظیمات در [مستند تصمیم‌ها](docs/ai/decisions.md) آمده است.
+- Deduplicate requests, group cohesive work, set acceptance criteria and build the task DAG. Give each task a card from the runbook. Establish shared API and data contracts before dispatch. Routes, config, shared CSS, schema and dependency files have one writer at a time. Read-only review can overlap. Ask users about major architectural, security, database, dependency, commercial or destructive decisions.
+- Dispatch only ready tasks with disjoint ownership. Send minimal task context and use isolated history when supported. Reuse an existing worker for related corrections. Verify the result and close completed workers.
+- Balance quality, speed and resource use at 40/30/30. Start with one worker for simple work, 1–2 for bugs, 1–3 for small features, 3–4 for medium features and 4–6 for large features. For independent features use available ready work, runtime limits and the resource checks in the runbook. Lazy activation is mandatory.
+- Route standard implementation to Sol low, routine checks to Luna low, architecture and sensitive analysis to Sol medium, and visual design and review to Terra low. Escalate as needed from Luna low to Sol low, Sol medium or Astra. Verify model availability, record the reason, then return to the economical model for later work. After two similar failures reassess the cause and contract.
+- Inspect Git status and staging first. Preserve existing changes. Use independent local branches and worktrees when parallel isolation warrants it. Assign one integration owner and merge serially. Avoid stash, destructive reset or rebase, Git clean, history rewrites and unmerged branch deletion without approval. Never push.
+- Run targeted tests during development and broaden checks before integration according to risk. Independently review security, auth, database, API and financial changes. Coordinate and isolate database and runtime tests per the runbook. Never reset actual data.
+- Commit each accepted product task locally after tests. Use English Conventional Commits. Stage exact owned paths and review the staged diff. Exclude agent settings and pre-existing user changes. If unrelated staged work exists, use a clean isolated worktree or wait.
+- Return brief task, contract, blocker and result updates. Read selectively. Record durable decisions and resume state only when they change. Never record secrets. Report changed files, checks, blockers and commit hashes.

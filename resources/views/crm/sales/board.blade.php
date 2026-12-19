@@ -49,7 +49,6 @@
                     @foreach ($pipelines as $availablePipeline)
                         <option value="{{ $availablePipeline->id }}" @selected(! $showAll && (int) $pipeline->id === (int) $availablePipeline->id)>{{ $availablePipeline->name }}</option>
                     @endforeach
-                    <option value="all" @selected($showAll)>همهٔ پایپ‌لاین‌ها (آکاردئونی)</option>
                 </select>
             </div>
             <div class="pp-filter">
@@ -59,15 +58,6 @@
                     @foreach ($assignees as $assignee)
                         <option value="{{ $assignee->id }}" @selected((string) $filters['assigned_user_id'] === (string) $assignee->id)>{{ $assignee->name }}</option>
                     @endforeach
-                </select>
-            </div>
-            <div class="pp-filter">
-                <label for="status">وضعیت فرصت</label>
-                <select id="status" name="status" data-auto-submit>
-                    <option value="open" @selected($filters['status'] === 'open')>باز</option>
-                    <option value="won" @selected($filters['status'] === 'won')>موفق</option>
-                    <option value="lost" @selected($filters['status'] === 'lost')>ناموفق</option>
-                    <option value="all" @selected($filters['status'] === 'all')>همه</option>
                 </select>
             </div>
             <noscript><button type="submit" class="pp-btn pp-btn--primary">اعمال فیلتر</button></noscript>
