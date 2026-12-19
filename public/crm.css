@@ -1611,3 +1611,26 @@ textarea:focus {
 @media (max-width: 760px) {
     .crm-alert-stats { grid-template-columns: 1fr; }
 }
+
+/* BI performance */
+.crm-perf-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.crm-perf-stat-danger { border-inline-start: 4px solid var(--danger); }
+.crm-perf-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.crm-perf-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: calc(var(--topbar-h) + 16px); }
+.crm-perf-filter { display: flex; align-items: center; gap: 8px; }
+.crm-perf-filter .crm-select { min-width: 200px; }
+.crm-sort { color: inherit; text-decoration: none; display: inline-flex; gap: 4px; align-items: center; }
+.crm-sort:hover { color: var(--brand-dark); }
+.crm-perf-user { display: flex; align-items: center; gap: 10px; }
+.crm-perf-table td { padding: 14px; }
+.crm-perf-calls { min-width: 170px; }
+.crm-perf-num { font-weight: 800; margin-bottom: 6px; }
+.crm-muted-cell { color: var(--muted); }
+.crm-perf-save { display: flex; flex-direction: column; gap: 10px; }
+.crm-perf-saved { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 18px; border-bottom: 1px solid var(--border); }
+.crm-perf-saved:last-child { border-bottom: 0; }
+.crm-perf-saved a { font-weight: 600; color: var(--brand); }
+@media (max-width: 1100px) {
+    .crm-perf-layout { grid-template-columns: 1fr; }
+    .crm-perf-side { position: static; }
+}

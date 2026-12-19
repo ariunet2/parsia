@@ -143,7 +143,24 @@ class ActivityReportController
             ];
         });
 
+        $sorting = $request->validate([
+            'sort' => ['sometimes', 'nullable', 'in:name,call_count,overdue_count'],
+            'dir' => ['sometimes', 'nullable', 'in:asc,desc'],
+        ]);
+        $sort = $sorting['sort'] ?? 'call_count';
+        $dir = $sorting['dir'] ?? ($sort === 'name' ? 'asc' : 'desc');
+        $experts = $experts->sortBy(
+            fn (object $expert) => $sort === 'name' ? $expert->name : $expert->{$sort},
+            SORT_NATURAL | SORT_FLAG_CASE,
+            $dir === 'desc'
+        )->values();
+        $totals = (object) [
+            'experts' => $experts->count(),
+            'call_count' => $experts->sum('call_count'),
+            'overdue_count' => $experts->sum('overdue_count'),
+        ];
+
         $savedReports = SavedReport::query()->where('user_id', $user->id)->latest('updated_at')->get();
-        return view('crm.performance', compact('experts', 'suggestedTargets', 'isManager', 'savedReports', 'filters', 'savedReport', 'filterExperts'));
+        return view('crm.performance', compact('experts', 'suggestedTargets', 'isManager', 'savedReports', 'filters', 'savedReport', 'filterExperts', 'sort', 'dir', 'totals'));
     }
 }
