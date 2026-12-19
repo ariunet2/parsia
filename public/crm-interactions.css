@@ -1,0 +1,55 @@
+.ix-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ix-stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; box-shadow: var(--shadow-xs); }
+.ix-stat__num { font-size: 24px; font-weight: 800; color: var(--brand-dark); line-height: 1.3; }
+.ix-stat__label { font-size: 12.5px; color: var(--muted); }
+.ix-stat--warn .ix-stat__num { color: var(--warning); }
+.ix-stat--info .ix-stat__num { color: var(--info); }
+
+.ix-layout { display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.ix-layout:not(:has(.ix-quick)) { grid-template-columns: minmax(0, 1fr); }
+.ix-quick { position: sticky; top: calc(var(--topbar-h) + 14px); max-height: calc(100vh - var(--topbar-h) - 28px); overflow: auto; }
+.ix-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.ix-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.ix-seg label { flex: 1 1 auto; cursor: pointer; position: relative; }
+.ix-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.ix-seg span { display: block; text-align: center; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); font-size: 13px; font-weight: 600; color: var(--ink-2); transition: background .15s, border-color .15s, color .15s; white-space: nowrap; }
+.ix-seg label:hover span { background: var(--surface-hover); }
+.ix-seg label:has(:checked) span { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); }
+.ix-seg label:has(:focus-visible) span { box-shadow: 0 0 0 3px var(--brand-ring); }
+.ix-seg--outcome label[data-outcome="no_answer"]:has(:checked) span { background: var(--warning-bg); border-color: var(--warning); color: var(--warning); }
+.ix-seg--outcome label[data-outcome="needs_follow_up"]:has(:checked) span { background: var(--info-bg); border-color: var(--info); color: var(--info); }
+
+.ix-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.ix-chip { border: 1px dashed var(--border-strong); background: var(--surface-subtle); color: var(--ink-2); border-radius: 99px; padding: 3px 11px; font: inherit; font-size: 12px; cursor: pointer; }
+.ix-chip:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); }
+
+.ix-next { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-subtle); }
+.ix-next > summary { cursor: pointer; padding: 10px 12px; font-size: 13px; font-weight: 700; color: var(--brand-dark); }
+.ix-next__body { padding: 0 12px 12px; }
+.ix-actions { position: sticky; bottom: 0; background: var(--surface); padding-top: 10px; }
+.ix-actions .crm-btn { width: 100%; justify-content: center; min-height: 42px; font-size: 14px; }
+.ix-errors ul { margin: 6px 0 0; padding-inline-start: 18px; }
+
+.ix-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ix-filters .crm-input { min-width: 210px; }
+.ix-filters .crm-select, .ix-filters .crm-input { min-height: 34px; padding-block: 4px; }
+
+.ix-table td { vertical-align: top; }
+.ix-nowrap { white-space: nowrap; }
+.ix-text { max-width: 320px; }
+.ix-text strong { display: block; font-weight: 700; }
+.ix-note { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.ix-customer { font-weight: 700; color: var(--brand-dark); text-decoration: none; }
+.ix-customer:hover { text-decoration: underline; }
+.ix-again { display: block; font-size: 11.5px; color: var(--muted); text-decoration: none; opacity: 0; transition: opacity .15s; }
+.ix-table tbody tr:hover .ix-again, .ix-again:focus-visible { opacity: 1; }
+.ix-again:hover { color: var(--brand); }
+.ix-empty { padding: 40px 18px; text-align: center; }
+.ix-pagination { padding: 12px 18px; border-top: 1px solid var(--border); }
+
+@media (max-width: 1180px) {
+    .ix-layout { grid-template-columns: minmax(0, 1fr); }
+    .ix-quick { position: static; max-height: none; }
+    .ix-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -3,6 +3,10 @@
 @section('head')
     <script src="{{ url('crm-menu.js') }}" defer></script>
     <script src="{{ url('crm-jalali.js') }}" defer></script>
+    @if (request()->routeIs('crm.interactions.*'))
+        <link rel="stylesheet" href="{{ url('crm-interactions.css') }}">
+        <script src="{{ url('crm-interactions.js') }}" defer></script>
+    @endif
     @if (request()->routeIs('crm.pipeline.*', 'crm.opportunities.*'))
         <link rel="stylesheet" href="{{ url('crm-sales.css') }}">
         <script src="{{ url('crm-sales.js') }}" defer></script>

@@ -12,6 +12,7 @@ use App\Models\Customer;
 use App\Models\CustomerFollowUp;
 use App\Models\CustomerInteraction;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -33,9 +34,17 @@ class CustomerActivityController
             throw ValidationException::withMessages(['type' => 'نوع ارتباط معتبر نیست.']);
         }
 
-        $interactions = ActivityReport::interactionsVisibleTo($request->user())
+        $rawOutcome = $request->query('outcome');
+        $outcome = $rawOutcome === '' ? null : $rawOutcome;
+        if ($outcome !== null && (! is_string($outcome) || ! array_key_exists($outcome, ActivityLabels::OUTCOMES))) {
+            throw ValidationException::withMessages(['outcome' => 'نتیجهٔ ارتباط معتبر نیست.']);
+        }
+
+        $user = $request->user();
+        $interactions = ActivityReport::interactionsVisibleTo($user)
             ->with(['customer:id,display_name,assigned_user_id', 'user:id,name', 'followUp.assignedUser:id,name'])
             ->when($type !== null, fn (Builder $activities) => $activities->where('type', $type))
+            ->when($outcome !== null, fn (Builder $activities) => $activities->where('outcome', $outcome))
             ->when($query !== '', fn (Builder $activities) => $activities->where(function (Builder $search) use ($query): void {
                 $search->whereHas('customer', fn (Builder $customers) => $customers->whereLike('display_name', '%'.$query.'%'))
                     ->orWhereLike('subject', '%'.$query.'%');
@@ -43,7 +52,34 @@ class CustomerActivityController
             ->orderByDesc('occurred_at')->orderByDesc('id')
             ->simplePaginate(20)->withQueryString();
 
-        return view('crm.interactions', compact('interactions', 'query', 'type'));
+        $now = CarbonImmutable::now(ActivityTime::TIMEZONE);
+        $todayStart = $now->startOfDay()->utc();
+        $weekStart = $now->subDays(6)->startOfDay()->utc();
+        $stats = [
+            'today' => ActivityReport::interactionsVisibleTo($user)->where('occurred_at', '>=', $todayStart)->count(),
+            'week' => ActivityReport::interactionsVisibleTo($user)->where('occurred_at', '>=', $weekStart)->count(),
+            'no_answer' => ActivityReport::interactionsVisibleTo($user)->where('occurred_at', '>=', $weekStart)->where('outcome', 'no_answer')->count(),
+            'needs_follow_up' => ActivityReport::interactionsVisibleTo($user)->where('occurred_at', '>=', $weekStart)->where('outcome', 'needs_follow_up')->count(),
+        ];
+
+        $loggableCustomers = Customer::query()->visibleTo($user)
+            ->orderBy('display_name')->limit(1500)
+            ->get(['id', 'display_name', 'mobile', 'assigned_user_id'])
+            ->filter(fn (Customer $customer) => Gate::allows('crm.activity.create', $customer))
+            ->values();
+
+        $quick = [
+            'customers' => $loggableCustomers,
+            'preselect' => (int) $request->query('customer', 0),
+            'nowTime' => $now->format('H:i'),
+            'presets' => [
+                'tomorrow' => ActivityTime::toJalaliInput($now->addDay()),
+                'three_days' => ActivityTime::toJalaliInput($now->addDays(3)),
+                'next_week' => ActivityTime::toJalaliInput($now->addDays(7)),
+            ],
+        ];
+
+        return view('crm.interactions', compact('interactions', 'query', 'type', 'outcome', 'stats', 'quick'));
     }
 
     public function followUps(Request $request): View
@@ -145,7 +181,7 @@ class CustomerActivityController
                 'user_id' => $actor->id,
                 'type' => $data['type'],
                 'occurred_at' => $occurredAt,
-                'subject' => $data['subject'],
+                'subject' => filled($data['subject'] ?? null) ? $data['subject'] : (ActivityLabels::TYPES[$data['type']] ?? $data['type']),
                 'notes' => $data['notes'] ?? null,
                 'outcome' => $data['outcome'],
             ]);
@@ -167,6 +203,10 @@ class CustomerActivityController
                 ]);
             }
         });
+
+        if ($request->input('_return') === 'interactions') {
+            return redirect()->route('crm.interactions.index')->with('status', 'تماس '.$customer->display_name.' ثبت شد.');
+        }
 
         return redirect()->route('crm.customers.show', $customer)->with('status', 'interaction-recorded');
     }

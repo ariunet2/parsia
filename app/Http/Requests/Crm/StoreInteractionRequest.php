@@ -38,7 +38,7 @@ class StoreInteractionRequest extends FormRequest
                 $fail('تاریخ و ساعت معتبر نیست.');
             }],
             'time' => ['required', 'string', 'regex:/^[0-9۰-۹٠-٩]{2}:[0-9۰-۹٠-٩]{2}$/u'],
-            'subject' => ['required', 'string', 'max:255'],
+            'subject' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'outcome' => ['required', Rule::in(array_keys(ActivityLabels::OUTCOMES))],
             'user_id' => ['nullable', 'integer', 'exists:users,id'],
