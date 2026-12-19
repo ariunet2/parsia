@@ -68,3 +68,10 @@
 .ix-clear:hover { text-decoration: underline; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 900px) { .ix-toolbar { grid-template-columns: 1fr 1fr; } .ix-tool--search, .ix-tool--btn { grid-column: 1 / -1; } }
+
+/* Full-width workspace for this page (the default shell caps at 1440px). */
+.crm-main:has(.ix-layout) { max-width: none; margin-inline: 0; }
+.ix-layout { grid-template-columns: minmax(360px, 420px) minmax(0, 1fr); width: 100%; }
+.ix-text { max-width: none; }
+@media (min-width: 1700px) { .ix-layout { grid-template-columns: minmax(400px, 460px) minmax(0, 1fr); } }
+@media (max-width: 1180px) { .ix-layout { grid-template-columns: minmax(0, 1fr); } }
