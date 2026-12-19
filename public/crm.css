@@ -1686,3 +1686,9 @@ textarea:focus {
 .crm-set-layout { grid-template-columns: 360px minmax(0, 1fr); }
 .crm-set-side { order: -1; }
 @media (max-width: 1100px) { .crm-set-layout { grid-template-columns: 1fr; } }
+
+/* Users administration */
+.crm-usr-layout { grid-template-columns: 380px minmax(0, 1fr); }
+.crm-usr-layout .crm-perf-side { order: -1; }
+.crm-usr-active td { background: var(--brand-soft); }
+@media (max-width: 1100px) { .crm-usr-layout { grid-template-columns: 1fr; } }

@@ -26,18 +26,36 @@ class UserAdministrationController
 
         $phonePattern = '%'.strtr(UserPhone::normalize($search), ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
 
+        $filters = $request->validate([
+            'status' => ['sometimes', 'nullable', 'in:all,active,disabled'],
+            'role' => ['sometimes', 'nullable', 'integer'],
+            'edit' => ['sometimes', 'nullable', 'integer'],
+        ]);
+        $status = $filters['status'] ?? 'all';
+        $roleFilter = $filters['role'] ?? null;
+
         $users = User::query()
             ->with('roles:id,key,name')
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                 ->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$pattern])
                 ->when($phonePattern !== '%%', fn ($query) => $query
                     ->orWhereRaw("phone LIKE ? ESCAPE '!'", [$phonePattern]))))
+            ->when($status === 'active', fn ($query) => $query->whereNull('disabled_at'))
+            ->when($status === 'disabled', fn ($query) => $query->whereNotNull('disabled_at'))
+            ->when($roleFilter !== null, fn ($query) => $query->whereHas('roles', fn ($roles) => $roles->whereKey($roleFilter)))
             ->orderBy('name')
             ->orderBy('id')
-            ->get();
+            ->paginate(15)
+            ->withQueryString();
         $roles = Role::query()->orderBy('name')->get(['id', 'key', 'name']);
+        $stats = [
+            'total' => User::query()->count(),
+            'active' => User::query()->whereNull('disabled_at')->count(),
+            'disabled' => User::query()->whereNotNull('disabled_at')->count(),
+        ];
+        $editUser = isset($filters['edit']) ? User::query()->with('roles:id,key,name')->find($filters['edit']) : null;
 
-        return view('crm.administration.users', compact('users', 'roles', 'search'));
+        return view('crm.administration.users', compact('users', 'roles', 'search', 'status', 'roleFilter', 'stats', 'editUser'));
     }
 
     public function store(Request $request): RedirectResponse
