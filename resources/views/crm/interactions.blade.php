@@ -43,8 +43,6 @@
                     <input type="hidden" name="_return" value="interactions">
                     <input type="hidden" name="customer_id" id="ix-customer-id" value="{{ $selectedCustomerId ?: '' }}">
 
-                    <div class="ix-sec">
-                    <h3 class="ix-sec__title"><span>۱</span> مشتری</h3>
                     <div class="crm-field">
                         <label class="crm-label" for="ix-customer-search">مشتری <span class="crm-req">*</span></label>
                         <input class="crm-input" id="ix-customer-search" list="ix-customers" placeholder="نام یا شمارهٔ مشتری را تایپ کنید…" autocomplete="off" required
@@ -56,10 +54,6 @@
                         </datalist>
                         <p class="crm-field-hint" id="ix-customer-hint" hidden>مشتری را از فهرست پیشنهادی انتخاب کنید.</p>
                     </div>
-                    </div>
-
-                    <div class="ix-sec">
-                    <h3 class="ix-sec__title"><span>۲</span> جزئیات تماس</h3>
 
                     <div class="crm-field">
                         <span class="crm-label">نوع ارتباط</span>
@@ -87,10 +81,6 @@
                         </div>
                     </div>
 
-                    </div>
-
-                    <div class="ix-sec">
-                    <h3 class="ix-sec__title"><span>۳</span> شرح</h3>
                     <div class="crm-field">
                         <label class="crm-label" for="ix-subject">موضوع <span class="crm-page-sub">(اختیاری)</span></label>
                         <input class="crm-input" id="ix-subject" name="subject" maxlength="255" value="{{ $formOld ? old('subject') : '' }}" placeholder="مثلاً پیگیری سفارش">
@@ -105,10 +95,9 @@
                         <label class="crm-label" for="ix-notes">شرح مکالمه</label>
                         <textarea class="crm-textarea" id="ix-notes" name="notes" rows="3" maxlength="5000" placeholder="خلاصهٔ آنچه گفته شد…">{{ $formOld ? old('notes') : '' }}</textarea>
                     </div>
-                    </div>
 
                     <details class="ix-next" @if ($nextOpen) open @endif>
-                        <summary><span>۴</span> اقدام بعدی / پیگیری <em>(اختیاری)</em></summary>
+                        <summary>اقدام بعدی / پیگیری</summary>
                         <div class="crm-form-stack ix-next__body">
                             <div class="crm-field">
                                 <label class="crm-label" for="ix-next-action">چه کاری باید انجام شود؟</label>

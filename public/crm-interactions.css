@@ -75,27 +75,3 @@
 .ix-text { max-width: none; }
 @media (min-width: 1700px) { .ix-layout { grid-template-columns: minmax(400px, 460px) minmax(0, 1fr); } }
 @media (max-width: 1180px) { .ix-layout { grid-template-columns: minmax(0, 1fr); } }
-
-/* Quick-log card: visually separated, roomier, sectioned */
-.ix-quick { border: 1.5px solid var(--brand); box-shadow: 0 8px 28px rgba(15, 123, 85, .12); background: var(--surface); }
-.ix-quick .crm-card-head { background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%); border-bottom: 0; padding: 16px 22px; }
-.ix-quick .crm-card-title { color: #fff; font-size: 16px; }
-.ix-quick .crm-card-head .crm-page-sub { color: rgba(255, 255, 255, .78); font-size: 11.5px; }
-.ix-quick .crm-card-body { padding: 8px 22px 22px; }
-.ix-quick .crm-form-stack { gap: 0; }
-.ix-sec { display: flex; flex-direction: column; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--border); }
-.ix-sec__title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 800; color: var(--brand-dark); }
-.ix-sec__title span, .ix-next > summary span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-dark); font-size: 12px; font-weight: 800; }
-.ix-quick .ix-row { gap: 16px; }
-.ix-quick .ix-chips { gap: 8px; margin-top: 4px; }
-.ix-quick .crm-field { gap: 7px; }
-.ix-next { margin-top: 20px; background: var(--surface-subtle); }
-.ix-next > summary { display: flex; align-items: center; gap: 8px; padding: 13px 14px; list-style: none; }
-.ix-next > summary::-webkit-details-marker { display: none; }
-.ix-next > summary em { font-style: normal; font-weight: 500; color: var(--muted); font-size: 12px; }
-.ix-next > summary::after { content: "＋"; margin-inline-start: auto; color: var(--brand); font-weight: 800; }
-.ix-next[open] > summary::after { content: "−"; }
-.ix-next__body { padding: 4px 14px 16px; gap: 16px; }
-.ix-actions { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border); }
-.ix-quick .ix-actions .crm-btn { min-height: 46px; font-size: 15px; font-weight: 800; box-shadow: 0 4px 12px rgba(15, 123, 85, .25); }
-.ix-layout { gap: 28px; }
