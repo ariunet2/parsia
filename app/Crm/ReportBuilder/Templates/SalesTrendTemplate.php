@@ -16,7 +16,7 @@ class SalesTrendTemplate extends ReportTemplate
                 ['field' => 'created_at', 'label' => 'تاریخ', 'visible' => true, 'format' => 'date'],
                 ['field' => 'total_amount', 'label' => 'فروش', 'visible' => true, 'aggregation' => 'sum', 'format' => 'currency'],
             ],
-            'grouping' => [['field' => 'DATE(created_at)']],
+            'grouping' => [['field' => 'created_at']],
             'sorting' => [['field' => 'created_at', 'direction' => 'asc']],
             'chart' => ['type' => 'line', 'x_axis' => 'created_at', 'y_axis' => 'total_amount', 'smooth' => true],
         ];

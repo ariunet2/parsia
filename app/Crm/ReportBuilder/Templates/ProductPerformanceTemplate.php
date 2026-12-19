@@ -14,7 +14,7 @@ class ProductPerformanceTemplate extends ReportTemplate
         return [
             'columns' => [
                 ['field' => 'name', 'label' => 'محصول', 'visible' => true],
-                ['field' => 'price', 'label' => 'قیمت', 'visible' => true, 'format' => 'currency'],
+                ['field' => 'net_sales', 'label' => 'فروش خالص', 'visible' => true, 'format' => 'currency'],
                 ['field' => 'stock', 'label' => 'موجودی', 'visible' => true],
             ],
             'sorting' => [['field' => 'stock', 'direction' => 'desc']],

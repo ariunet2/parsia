@@ -32,7 +32,7 @@ Route::get('/', function () {
 Route::prefix('crm')->group(function () {
     Route::get('/brand/logo', [OrganizationSettingsController::class, 'logo'])->name('crm.brand.logo');
     
-    // Public report link (no auth needed)
+    // Keep retired public report URLs returning 404.
     Route::get('/reports/public/{token}', [ReportBuilderController::class, 'viewPublic'])->name('reports.public');
     
     Route::middleware('guest')->group(function () {
@@ -112,7 +112,9 @@ Route::prefix('crm')->group(function () {
         Route::get('/reports/templates/list', [ReportBuilderController::class, 'templates'])->name('reports.templates');
         Route::get('/reports/templates/{key}', [ReportBuilderController::class, 'loadTemplate'])->name('reports.templates.load');
         Route::get('/reports/{report}/export', [ReportBuilderController::class, 'export'])->name('reports.export');
+        Route::get('/reports/{report}/drilldown', [ReportBuilderController::class, 'drilldown'])->name('reports.drilldown');
         Route::post('/reports/{report}/share', [ReportBuilderController::class, 'share'])->name('reports.share');
+        Route::delete('/reports/{report}/share/{user}', [ReportBuilderController::class, 'revokeShare'])->name('reports.share.revoke');
         Route::post('/reports/{report}/public-link', [ReportBuilderController::class, 'createPublicLink'])->name('reports.public-link');
         Route::get('/reports/fields/{dataSource}', [ReportBuilderController::class, 'getFields'])->name('reports.fields');
         

@@ -19,13 +19,11 @@ class TemplateRegistry
             'sales-by-customer' => new SalesByCustomerTemplate(),
             'sales-trend' => new SalesTrendTemplate(),
             'customer-list' => new CustomerListTemplate(),
-            'customer-rfm' => new CustomerRfmTemplate(),
             'customer-city' => new CustomerByCityTemplate(),
             'product-performance' => new ProductPerformanceTemplate(),
             'inventory-status' => new InventoryStatusTemplate(),
             'profit-analysis' => new ProfitAnalysisTemplate(),
             'top-sellers' => new TopSellersTemplate(),
-            'revenue-forecast' => new RevenueForecastTemplate(),
         ];
     }
 

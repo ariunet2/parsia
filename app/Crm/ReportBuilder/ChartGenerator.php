@@ -17,6 +17,9 @@ class ChartGenerator
         }
 
         $chartData = $this->prepareData($data, $xAxis, $yAxis);
+        if (isset($config['series_label']) && is_string($yAxis)) {
+            $chartData['series'][0]['name'] = $config['series_label'];
+        }
 
         return [
             'type' => $type,

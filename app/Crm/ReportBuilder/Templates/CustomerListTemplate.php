@@ -34,14 +34,12 @@ class CustomerListTemplate extends ReportTemplate
         return [
             'columns' => [
                 ['field' => 'name', 'label' => 'نام', 'visible' => true],
-                ['field' => 'email', 'label' => 'ایمیل', 'visible' => true],
                 ['field' => 'phone', 'label' => 'تلفن', 'visible' => true],
                 ['field' => 'city', 'label' => 'شهر', 'visible' => true],
                 [
                     'field' => 'total_purchases',
                     'label' => 'مجموع خرید',
                     'visible' => true,
-                    'aggregation' => 'sum',
                     'format' => 'currency',
                 ],
                 [
@@ -55,12 +53,6 @@ class CustomerListTemplate extends ReportTemplate
             'grouping' => [],
             'sorting' => [
                 ['field' => 'total_purchases', 'direction' => 'desc'],
-            ],
-            'chart' => [
-                'type' => 'pie',
-                'x_axis' => 'city',
-                'y_axis' => 'total_purchases',
-                'title' => 'توزیع مشتریان به تفکیک شهر',
             ],
         ];
     }

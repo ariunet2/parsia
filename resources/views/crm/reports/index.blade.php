@@ -2,77 +2,56 @@
 
 @section('title', 'گزارش‌ساز سفارشی')
 
-@section('breadcrumbs')
-    <a href="{{ route('crm.dashboard') }}">خانه</a>
-    <span class="crm-breadcrumb-sep" aria-hidden="true"><svg class="crm-icon crm-icon-sm" style="transform:scaleX(-1)"><use href="{{ asset('crm-icons.svg') }}#chevron-left"></use></svg></span>
-    <span aria-current="page">گزارش‌ساز</span>
+@section('actions')
+    <a href="{{ route('crm.reports.create') }}" class="crm-btn crm-btn-primary">
+        <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#file-plus"></use></svg>
+        گزارش جدید
+    </a>
 @endsection
 
-@section('subtitle', 'ساخت و مدیریت گزارش‌های سفارشی از داده‌های سیستم')
-
 @section('content')
-    <div class="crm-card">
-        <div class="crm-card-head">
-            <h2 class="crm-card-title">گزارش‌های من</h2>
-            <div class="crm-card-actions">
-                <a href="{{ route('crm.reports.create') }}" class="crm-btn crm-btn-primary">
-                    <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#file-plus"></use></svg>
-                    گزارش جدید
-                </a>
-            </div>
-        </div>
-
+    <section class="crm-card" aria-labelledby="saved-reports-heading">
+        <header class="crm-card-head">
+            <h2 class="crm-card-title" id="saved-reports-heading">گزارش‌های ذخیره‌شده</h2>
+        </header>
         @if($reports->isEmpty())
             <div class="crm-empty">
-                <span class="crm-empty-icon">
-                    <svg class="crm-icon crm-icon-lg" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#file-text"></use></svg>
-                </span>
-                <p class="crm-empty-title">هیچ گزارشی وجود ندارد</p>
-                <p class="crm-empty-text">با ساخت گزارش اول خود شروع کنید</p>
-                <div class="crm-empty-actions">
-                    <a href="{{ route('crm.reports.create') }}" class="crm-btn crm-btn-primary">
-                        <svg class="crm-icon" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#file-plus"></use></svg>
-                        گزارش جدید بسازید
-                    </a>
-                </div>
+                <svg class="crm-icon crm-icon-lg" aria-hidden="true"><use href="{{ asset('crm-icons.svg') }}#file-text"></use></svg>
+                <p class="crm-empty-title">هنوز گزارشی ذخیره نشده است.</p>
             </div>
         @else
-            <div class="crm-table-wrap">
+            <div class="crm-table-wrap" tabindex="0" role="region" aria-labelledby="saved-reports-heading">
                 <table class="crm-table">
                     <thead>
                         <tr>
-                            <th>نام گزارش</th>
-                            <th>توضیحات</th>
-                            <th>نوع</th>
-                            <th>آخرین بروزرسانی</th>
-                            <th></th>
+                            <th scope="col">گزارش</th>
+                            <th scope="col">دسترسی</th>
+                            <th scope="col">آخرین به‌روزرسانی</th>
+                            <th scope="col">عملیات</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($reports as $report)
+                            @php($owner = (int) $report->user_id === (int) auth()->id())
                             <tr>
-                                <td style="font-weight: 700">{{ $report->name }}</td>
-                                <td>
+                                <th scope="row">
+                                    <a href="{{ route('crm.reports.show', $report) }}">{{ $report->name }}</a>
                                     @if($report->description)
-                                        <span class="crm-text-muted">{{ Str::limit($report->description, 60) }}</span>
-                                    @else
-                                        <span class="crm-text-muted">—</span>
+                                        <div class="crm-text-muted">{{ Str::limit($report->description, 90) }}</div>
                                     @endif
-                                </td>
+                                </th>
+                                <td><span class="crm-badge">{{ $owner ? 'مالک' : 'اشتراک‌گذاری‌شده' }}</span></td>
                                 <td>
-                                    @if($report->is_template)
-                                        <span class="crm-badge crm-badge-info">قالب</span>
-                                    @else
-                                        <span class="crm-badge">سفارشی</span>
+                                    @if($report->updated_at)
+                                        <time datetime="{{ $report->updated_at->toAtomString() }}">{{ $report->updated_at->locale('fa')->diffForHumans() }}</time>
                                     @endif
-                                </td>
-                                <td>
-                                    <span class="crm-text-muted">{{ $report->updated_at->diffForHumans() }}</span>
                                 </td>
                                 <td>
                                     <div class="crm-actions">
-                                        <a href="{{ route('crm.reports.show', $report) }}" class="crm-btn crm-btn-sm">نمایش</a>
-                                        <a href="{{ route('crm.reports.edit', $report) }}" class="crm-btn crm-btn-sm">ویرایش</a>
+                                        <a href="{{ route('crm.reports.show', $report) }}" class="crm-btn crm-btn-sm" aria-label="مشاهدهٔ {{ $report->name }}">مشاهده</a>
+                                        @can('update', $report)
+                                            <a href="{{ route('crm.reports.edit', $report) }}" class="crm-btn crm-btn-sm" aria-label="ویرایش {{ $report->name }}">ویرایش</a>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>
@@ -81,5 +60,5 @@
                 </table>
             </div>
         @endif
-    </div>
+    </section>
 @endsection

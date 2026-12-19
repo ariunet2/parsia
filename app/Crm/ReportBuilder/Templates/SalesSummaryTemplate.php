@@ -88,7 +88,11 @@ class SalesSummaryTemplate extends ReportTemplate
                     'value' => date('Y-m-01'), // Start of current month
                 ],
             ],
-            'grouping' => [],
+            'grouping' => [
+                ['field' => 'customer_name'],
+                ['field' => 'product_name'],
+                ['field' => 'created_at'],
+            ],
             'sorting' => [
                 [
                     'field' => 'created_at',
