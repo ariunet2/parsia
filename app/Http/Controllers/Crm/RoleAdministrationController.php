@@ -19,9 +19,15 @@ class RoleAdministrationController
         'balance' => 'crm.sales.fields.balance.view',
     ];
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $roles = Role::query()->with('permissions')->orderBy('name')->get();
+        $selection = $request->validate([
+            'role' => ['sometimes', 'nullable', 'integer'],
+            'new' => ['sometimes', 'nullable', 'boolean'],
+        ]);
+        $roles = Role::query()->with('permissions')->withCount('users')->orderBy('name')->get();
+        $creating = (bool) ($selection['new'] ?? false);
+        $selectedRole = $creating ? null : ($roles->firstWhere('id', $selection['role'] ?? null) ?? $roles->first());
         $permissions = Permission::query()->orderBy('key')->get()->groupBy(
             fn (Permission $permission): string => match (true) {
                 $permission->key === 'crm.access' => 'ماژول',
@@ -36,6 +42,8 @@ class RoleAdministrationController
             'permissions' => $permissions,
             'permissionLabels' => trans('permissions', [], 'fa'),
             'salesManager' => $roles->firstWhere('key', 'sales_manager'),
+            'selectedRole' => $selectedRole,
+            'creating' => $creating || $selectedRole === null,
         ]);
     }
 
@@ -43,14 +51,16 @@ class RoleAdministrationController
     {
         $input = $this->validated($request);
 
-        DB::transaction(function () use ($input): void {
+        $createdId = null;
+        DB::transaction(function () use ($input, &$createdId): void {
             $role = new Role;
             $role->forceFill(['key' => 'custom_'.Str::uuid(), 'name' => $input['name']])->save();
             $role->permissions()->sync($input['permission_ids'] ?? []);
             ActivityAudit::record('crm.role.created', 'role', $role->id);
+            $createdId = $role->id;
         });
 
-        return redirect()->route('crm.admin.roles.index')->with('status', 'نقش ایجاد شد.');
+        return redirect()->route('crm.admin.roles.index', ['role' => $createdId])->with('status', 'نقش ایجاد شد.');
     }
 
     public function update(Request $request, Role $role): RedirectResponse
@@ -65,7 +75,7 @@ class RoleAdministrationController
             ActivityAudit::record('crm.role.updated', 'role', $locked->id);
         });
 
-        return redirect()->route('crm.admin.roles.index')->with('status', 'نقش به‌روزرسانی شد.');
+        return redirect()->route('crm.admin.roles.index', ['role' => $role->id])->with('status', 'نقش به‌روزرسانی شد.');
     }
 
     public function salesFinancial(Request $request): RedirectResponse

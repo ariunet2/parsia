@@ -1,6 +1,9 @@
 @extends('crm.layout')
 
+@use('App\Crm\Activity\ActivityTime')
+
 @section('title', 'مدیریت نقش‌ها')
+@section('subtitle', 'مجوزهای نقش‌های داخلی فقط‌خواندنی هستند؛ نقش‌های سفارشی را می‌توانید ویرایش کنید.')
 
 @section('head')
     @parent
@@ -8,15 +11,16 @@
 @endsection
 
 @section('content')
+@php
+    $d = fn ($n) => ActivityTime::toPersianDigits($n);
+    $isCustom = fn ($role) => str_starts_with($role->key, 'custom_');
+    $form = old('_access_form');
+    $mode = $creating ? 'create' : ($isCustom($selectedRole) ? 'edit' : 'view');
+    $formId = $creating ? 'create' : 'edit-'.$selectedRole?->id;
+    $useOld = $errors->any() && $form === $formId;
+    $selectedPermissionIds = array_map('strval', $useOld ? (array) old('permission_ids', []) : ($creating ? [] : $selectedRole->permissions->pluck('id')->all()));
+@endphp
 <div class="access-admin">
-<section class="page-heading">
-    <div>
-        <p class="eyebrow">مدیریت دسترسی</p>
-        <h1>نقش‌ها و مجوزها</h1>
-        <p class="muted">مجوزهای نقش‌های داخلی فقط‌خواندنی هستند؛ نقش‌های سفارشی را می‌توانید ویرایش کنید.</p>
-    </div>
-</section>
-
 @include('crm.administration.navigation', ['current' => 'roles'])
 
 @if (session('status'))
@@ -34,153 +38,147 @@
     </div>
 @endif
 
-<details class="access-item access-create" @if ($errors->any() && old('_access_form') === 'create') open @endif>
-    <summary><strong>ساخت نقش اختصاصی</strong></summary>
-    <div class="access-body">
-        <form method="post" action="{{ route('crm.admin.roles.store') }}">
-            @csrf
-            <input type="hidden" name="_access_form" value="create">
-            <div class="form-grid">
-                <label class="field field--full">
-                    <span>نام نقش</span>
-                    <input name="name" value="{{ (old('_access_form') === 'create' ? old('name') : null) }}" maxlength="100" required>
-                </label>
+<div class="crm-perf-layout crm-usr-layout crm-role-layout">
+    <div class="crm-card">
+        @if ($mode === 'view')
+            <div class="crm-card-head">
+                <h2 class="crm-card-title">{{ $selectedRole->name }} <span class="crm-badge">{{ $d($selectedRole->permissions->count()) }} مجوز</span></h2>
+                <span class="crm-badge crm-badge-info">پیش‌فرض و محافظت‌شده — فقط‌خواندنی</span>
+            </div>
+            <div class="crm-card-body crm-role-grid">
+                @php $any = false; @endphp
                 @foreach ($permissions as $category => $categoryPermissions)
-                    <fieldset class="fieldset field--full">
-                        <legend>{{ $category }}</legend>
-                        <div class="choice-row">
+                    @php $rolePerms = $selectedRole->permissions->whereIn('id', $categoryPermissions->pluck('id')); @endphp
+                    @if ($rolePerms->isNotEmpty())
+                        @php $any = true; @endphp
+                        <section class="crm-camp-box" aria-label="{{ $category }}">
+                            <legend>{{ $category }}</legend>
+                            <ul class="crm-role-list">
+                                @foreach ($rolePerms as $permission)
+                                    <li>{{ $permissionLabels[$permission->key] ?? $permission->key }}</li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endif
+                @endforeach
+                @unless ($any)
+                    <p class="crm-page-sub">برای این نقش مجوزی تعریف نشده است.</p>
+                @endunless
+            </div>
+        @else
+            <div class="crm-card-head">
+                <h2 class="crm-card-title">{{ $mode === 'create' ? 'ساخت نقش اختصاصی' : 'ویرایش نقش: '.$selectedRole->name }}</h2>
+                <input class="crm-input crm-role-search" id="perm-search" type="search" placeholder="جستجوی مجوز…" autocomplete="off" aria-label="جستجوی مجوز">
+            </div>
+            <form class="crm-card-body crm-form-stack" method="post" action="{{ $mode === 'create' ? route('crm.admin.roles.store') : route('crm.admin.roles.update', $selectedRole) }}">
+                @csrf
+                @if ($mode === 'edit') @method('PATCH') @endif
+                <input type="hidden" name="_access_form" value="{{ $formId }}">
+                <div class="crm-field">
+                    <label class="crm-label" for="role-name">نام نقش</label>
+                    <input class="crm-input" id="role-name" name="name" value="{{ $useOld ? old('name') : ($creating ? '' : $selectedRole->name) }}" maxlength="100" required>
+                </div>
+                <div class="crm-role-grid" id="perm-grid">
+                    @foreach ($permissions as $category => $categoryPermissions)
+                        <fieldset class="crm-camp-box" data-category>
+                            <legend>{{ $category }}</legend>
+                            <label class="crm-sr-check crm-role-all"><input type="checkbox" data-toggle-all><span>انتخاب همه</span></label>
                             @foreach ($categoryPermissions as $permission)
-                                <label class="choice">
-                                    <input type="checkbox" name="permission_ids[]" value="{{ $permission->id }}" @checked(in_array((string) $permission->id, array_map('strval', (old('_access_form') === 'create' ? (array) old('permission_ids', []) : [])), true))>
-                                    <span>{{ $permissionLabels[$permission->key] ?? $permission->key }}</span>
+                                @php $label = $permissionLabels[$permission->key] ?? $permission->key; @endphp
+                                <label class="crm-sr-check" data-perm="{{ mb_strtolower($label.' '.$permission->key) }}">
+                                    <input type="checkbox" name="permission_ids[]" value="{{ $permission->id }}" @checked(in_array((string) $permission->id, $selectedPermissionIds, true))>
+                                    <span>{{ $label }}</span>
                                 </label>
                             @endforeach
-                        </div>
-                    </fieldset>
-                @endforeach
-            </div>
-            <div class="form-actions">
-                <button class="button" type="submit">ایجاد نقش</button>
-            </div>
-        </form>
+                        </fieldset>
+                    @endforeach
+                </div>
+                <div class="crm-actions">
+                    <button class="crm-btn crm-btn-primary" type="submit">{{ $mode === 'create' ? 'ایجاد نقش' : 'ذخیرهٔ نقش' }}</button>
+                    <span class="crm-field-hint">انتخاب‌شده: <strong id="perm-count">0</strong></span>
+                </div>
+            </form>
+            <script>
+                (function () {
+                    var grid = document.getElementById('perm-grid');
+                    var search = document.getElementById('perm-search');
+                    var count = document.getElementById('perm-count');
+                    var fa = '۰۱۲۳۴۵۶۷۸۹';
+                    function d(n) { return String(n).replace(/\d/g, function (x) { return fa[x]; }); }
+                    function sync() {
+                        count.textContent = d(grid.querySelectorAll('input[name="permission_ids[]"]:checked').length);
+                        grid.querySelectorAll('[data-category]').forEach(function (cat) {
+                            var boxes = cat.querySelectorAll('input[name="permission_ids[]"]');
+                            var on = cat.querySelectorAll('input[name="permission_ids[]"]:checked').length;
+                            var all = cat.querySelector('[data-toggle-all]');
+                            all.checked = boxes.length > 0 && on === boxes.length;
+                            all.indeterminate = on > 0 && on < boxes.length;
+                        });
+                    }
+                    grid.addEventListener('change', function (e) {
+                        if (e.target.matches('[data-toggle-all]')) {
+                            e.target.closest('[data-category]').querySelectorAll('input[name="permission_ids[]"]').forEach(function (b) {
+                                if (b.closest('[data-perm]').style.display !== 'none') b.checked = e.target.checked;
+                            });
+                        }
+                        sync();
+                    });
+                    search.addEventListener('input', function () {
+                        var q = search.value.trim().toLowerCase();
+                        grid.querySelectorAll('[data-category]').forEach(function (cat) {
+                            var shown = 0;
+                            cat.querySelectorAll('[data-perm]').forEach(function (row) {
+                                var ok = q === '' || row.dataset.perm.indexOf(q) !== -1;
+                                row.style.display = ok ? '' : 'none';
+                                if (ok) shown++;
+                            });
+                            cat.style.display = shown ? '' : 'none';
+                        });
+                    });
+                    sync();
+                })();
+            </script>
+        @endif
     </div>
-</details>
 
-@if ($salesManager)
-    @php
-        $salesPermissionKeys = $salesManager->permissions->pluck('key');
-    @endphp
-    <section class="panel" aria-labelledby="sales-financial-title">
-        <div class="panel__header">
-            <div>
-                <h2 id="sales-financial-title">دسترسی مالی مدیر فروش</h2>
-                <p class="muted">نمایش بهای خرید و سود را مستقل از مجوزهای دیگر تنظیم کنید.</p>
+    <aside class="crm-perf-side">
+        <div class="crm-card">
+            <div class="crm-card-head">
+                <h2 class="crm-card-title" id="roles-list-title">نقش‌ها <span class="crm-page-sub">({{ $d($roles->count()) }})</span></h2>
+                <a class="crm-btn crm-btn-sm crm-btn-primary" href="{{ route('crm.admin.roles.index', ['new' => 1]) }}">+ نقش جدید</a>
             </div>
-            <span class="badge">sales_manager</span>
+            @forelse ($roles as $role)
+                <a class="crm-role-item {{ ! $creating && $selectedRole && $selectedRole->id === $role->id ? 'is-active' : '' }}" href="{{ route('crm.admin.roles.index', ['role' => $role->id]) }}">
+                    <span class="crm-role-name"><strong>{{ $role->name }}</strong><small><bdi>{{ $role->key }}</bdi></small></span>
+                    <span class="crm-role-meta">
+                        <span class="crm-badge {{ $isCustom($role) ? 'crm-badge-success' : '' }}">{{ $isCustom($role) ? 'اختصاصی' : 'پیش‌فرض' }}</span>
+                        <small>{{ $d($role->permissions->count()) }} مجوز • {{ $d($role->users_count) }} کاربر</small>
+                    </span>
+                </a>
+            @empty
+                <div class="crm-card-body"><span class="crm-page-sub">هنوز نقشی تعریف نشده است.</span></div>
+            @endforelse
         </div>
-        <form method="post" action="{{ route('crm.admin.roles.sales-financial') }}">
-            @csrf
-            @method('PATCH')
-            <div class="choice-row">
-                <label class="choice">
-                    <input type="checkbox" name="purchase_cost" value="1" @checked(old('purchase_cost', $salesPermissionKeys->contains('crm.sales.fields.purchase_cost.view')))
-                    >
-                    <span>{{ $permissionLabels['crm.sales.fields.purchase_cost.view'] }}</span>
-                </label>
-                <label class="choice">
-                    <input type="checkbox" name="profit" value="1" @checked(old('profit', $salesPermissionKeys->contains('crm.sales.fields.profit.view')))
-                    >
-                    <span>{{ $permissionLabels['crm.sales.fields.profit.view'] }}</span>
-                </label>
-                <label class="choice">
-                    <input type="checkbox" name="balance" value="1" @checked(old('balance', $salesPermissionKeys->contains('crm.sales.fields.balance.view')))
-                    >
-                    <span>{{ $permissionLabels['crm.sales.fields.balance.view'] ?? 'crm.sales.fields.balance.view' }}</span>
-                </label>
-            </div>
-            <div class="form-actions">
-                <button class="button" type="submit">ذخیرهٔ دسترسی مالی</button>
-            </div>
-        </form>
-    </section>
-@endif
 
-<section class="panel" aria-labelledby="roles-list-title">
-    <div class="panel__header">
-        <div>
-            <h2 id="roles-list-title">فهرست نقش‌ها</h2>
-            <p class="muted">مجوزها با کلید فنی و عنوان قابل‌خواندن نمایش داده می‌شوند.</p>
-        </div>
-    </div>
-    @forelse ($roles as $role)
-        @php($isCustomRole = str_starts_with($role->key, 'custom_'))
-        @php($editing = $errors->any() && old('_access_form') === 'edit-'.$role->id)
-        <details class="access-item" @if ($editing) open @endif>
-            <summary>
-                <span class="access-identity">
-                    <strong>{{ $role->name }}</strong>
-                    <small><bdi>{{ $role->key }}</bdi></small>
-                </span>
-                <span class="access-meta">
-                    <span class="badge">{{ $isCustomRole ? 'اختصاصی' : 'پیش‌فرض و محافظت‌شده' }}</span>
-                    <small>{{ $role->permissions->count() }} مجوز</small>
-                </span>
-            </summary>
-            <div class="access-body">
-                @if ($isCustomRole)
-                    <form method="post" action="{{ route('crm.admin.roles.update', $role) }}">
-                        @csrf
-                        @method('PATCH')
-                        <input type="hidden" name="_access_form" value="edit-{{ $role->id }}">
-                        <div class="form-grid">
-                            <label class="field field--full">
-                                <span>نام نقش</span>
-                                <input name="name" value="{{ ($editing ? old('name', $role->name) : $role->name) }}" maxlength="100" required>
-                            </label>
-                            @foreach ($permissions as $category => $categoryPermissions)
-                                @php($selectedPermissionIds = array_map('strval', ($editing ? (array) old('permission_ids', []) : $role->permissions->pluck('id')->all())))
-                                <fieldset class="fieldset field--full">
-                                    <legend>{{ $category }}</legend>
-                                    <div class="choice-row">
-                                        @foreach ($categoryPermissions as $permission)
-                                            <label class="choice">
-                                                <input type="checkbox" name="permission_ids[]" value="{{ $permission->id }}" @checked(in_array((string) $permission->id, $selectedPermissionIds, true))>
-                                                <span>{{ $permissionLabels[$permission->key] ?? $permission->key }}</span>
-                                            </label>
-                                        @endforeach
-                                    </div>
-                                </fieldset>
-                            @endforeach
-                        </div>
-                        <div class="form-actions">
-                            <button class="button" type="submit">ذخیرهٔ نقش</button>
-                        </div>
-                    </form>
-                @else
-                    @forelse ($permissions as $category => $categoryPermissions)
-                        @php($roleCategoryPermissions = $role->permissions->whereIn('id', $categoryPermissions->pluck('id')))
-                        @if ($roleCategoryPermissions->isNotEmpty())
-                            <section class="fieldset" aria-label="{{ $category }}">
-                                <h4>{{ $category }}</h4>
-                                <ul>
-                                    @foreach ($roleCategoryPermissions as $permission)
-                                        <li>{{ $permissionLabels[$permission->key] ?? $permission->key }}</li>
-                                    @endforeach
-                                </ul>
-                            </section>
-                        @endif
-                    @empty
-                        <p class="muted">برای این نقش مجوزی تعریف نشده است.</p>
-                    @endforelse
-                    @if ($role->permissions->isEmpty())
-                        <p class="muted">برای این نقش مجوزی تعریف نشده است.</p>
-                    @endif
-                @endif
+        @if ($salesManager)
+            @php $salesPermissionKeys = $salesManager->permissions->pluck('key'); @endphp
+            <div class="crm-card">
+                <div class="crm-card-head">
+                    <h2 class="crm-card-title" id="sales-financial-title">دسترسی مالی مدیر فروش</h2>
+                    <span class="crm-badge">sales_manager</span>
+                </div>
+                <form class="crm-card-body crm-form-stack" method="post" action="{{ route('crm.admin.roles.sales-financial') }}">
+                    @csrf
+                    @method('PATCH')
+                    <span class="crm-field-hint">نمایش بهای خرید و سود را مستقل از مجوزهای دیگر تنظیم کنید.</span>
+                    <label class="crm-sr-check"><input type="checkbox" name="purchase_cost" value="1" @checked(old('purchase_cost', $salesPermissionKeys->contains('crm.sales.fields.purchase_cost.view')))><span>{{ $permissionLabels['crm.sales.fields.purchase_cost.view'] }}</span></label>
+                    <label class="crm-sr-check"><input type="checkbox" name="profit" value="1" @checked(old('profit', $salesPermissionKeys->contains('crm.sales.fields.profit.view')))><span>{{ $permissionLabels['crm.sales.fields.profit.view'] }}</span></label>
+                    <label class="crm-sr-check"><input type="checkbox" name="balance" value="1" @checked(old('balance', $salesPermissionKeys->contains('crm.sales.fields.balance.view')))><span>{{ $permissionLabels['crm.sales.fields.balance.view'] ?? 'crm.sales.fields.balance.view' }}</span></label>
+                    <button class="crm-btn crm-btn-primary" type="submit">ذخیرهٔ دسترسی مالی</button>
+                </form>
             </div>
-        </details>
-    @empty
-        <p class="muted">هنوز نقشی تعریف نشده است.</p>
-    @endforelse
-</section>
+        @endif
+    </aside>
+</div>
 </div>
 @endsection
