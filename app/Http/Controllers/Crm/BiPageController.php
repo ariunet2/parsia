@@ -147,10 +147,46 @@ class BiPageController
     {
         $user = $this->authorized($request);
 
+        $filters = $request->validate([
+            'q' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'when' => ['sometimes', 'nullable', 'in:all,upcoming,past'],
+            'per_page' => ['sometimes', 'nullable', 'in:10,25,50'],
+        ]);
+        $search = trim((string) ($filters['q'] ?? ''));
+        $when = $filters['when'] ?? 'all';
+        $perPage = (int) ($filters['per_page'] ?? 10);
+        $today = now()->toDateString();
+
+        $base = CustomerCampaign::query();
+        if ($search !== '') {
+            $base->where('title', 'like', '%'.addcslashes($search, '\\%_').'%');
+        }
+        $stats = [
+            'total' => (clone $base)->count(),
+            'upcoming' => (clone $base)->whereDate('due_on', '>=', $today)->count(),
+            'targets' => (int) \App\Models\CustomerCampaignTarget::query()
+                ->whereIn('customer_campaign_id', (clone $base)->select('id'))->count(),
+        ];
+        if ($when === 'upcoming') {
+            $base->whereDate('due_on', '>=', $today);
+        } elseif ($when === 'past') {
+            $base->whereDate('due_on', '<', $today);
+        }
+
+        $canAssign = $user->hasPermission('crm.activity.assign');
+
         return view('crm.bi.campaigns', [
-            'campaigns' => CustomerCampaign::query()->withCount('targets')
-                ->orderByDesc('created_at')->orderByDesc('id')->limit(100)->get(),
-            'canAssign' => $user->hasPermission('crm.activity.assign'),
+            'campaigns' => $base->withCount('targets')->with('creator:id,name')
+                ->orderByDesc('due_on')->orderByDesc('id')->paginate($perPage)->withQueryString(),
+            'stats' => $stats,
+            'search' => $search,
+            'when' => $when,
+            'perPage' => $perPage,
+            'today' => $today,
+            'canAssign' => $canAssign,
+            'customers' => $canAssign
+                ? \App\Models\Customer::query()->visibleTo($user)->orderBy('display_name')->limit(500)->get(['id', 'display_name'])
+                : collect(),
         ]);
     }
 
